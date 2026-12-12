@@ -49,7 +49,7 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
       {item.kind === "video" && item.video ? (
         <div className="absolute inset-0 flex items-center justify-center bg-black">
           <video ref={vid} src={item.video.video_url} poster={item.video.thumb_url} loop playsInline muted={muted} className="h-full max-w-full object-contain"
-            onClick={() => { const v = vid.current; if (!v) return; if (v.paused) { v.play(); setPaused(false); } else { v.pause(); setPaused(true); } }} data-testid="feed-video" />
+            onClick={() => { const v = vid.current; if (!v) return; if (v.paused) { v.play().catch(() => undefined); setPaused(false); if (!v.muted) window.dispatchEvent(new Event("yh-video-play")); } else { v.pause(); setPaused(true); } }} data-testid="feed-video" />
           {paused && <Play className="pointer-events-none absolute size-16 fill-white/80 text-white/80" />}
           <button onClick={() => { const v = vid.current; setMuted(!muted); if (v) { v.muted = !muted; if (muted) { v.play().catch(() => undefined); window.dispatchEvent(new Event("yh-video-play")); } } }} aria-label={muted ? "Unmute" : "Mute"} data-testid="feed-mute-toggle"
             className={cn("absolute left-4 top-16 flex h-10 items-center gap-2 rounded-full bg-black/60 px-3 text-sm font-semibold backdrop-blur transition-colors", muted && "animate-pulse bg-pink-500/80")}>

@@ -18,7 +18,7 @@ export default function VotePage() {
   const vote = useMutation({
     mutationFn: (pid: string) => apiPost<VoteOut>(`/contests/${contestId}/vote`, { performer_id: pid, device_id: deviceId() }),
     onSuccess: (r, pid) => {
-      if (r.ok) { toast.success(r.message); localStorage.setItem(key, pid); setVoted(pid); } else { toast.error(r.message); localStorage.setItem(key, "done"); setVoted("done"); }
+      if (r.ok) { toast.success(r.message); localStorage.setItem(key, pid); setVoted(pid); } else { toast.error(r.message); if (r.message.includes("already voted")) { localStorage.setItem(key, "done"); setVoted("done"); } }
       qc.invalidateQueries({ queryKey: ["contest", contestId] });
     },
     onError: (e) => toast.error(errMsg(e)),

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { Show, SignInButton, UserButton } from "@clerk/react";
+import { Show, SignInButton, UserButton, useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft, BarChart3, Bell, Disc3, Flame, Gift, Home, Library, Menu, Pause, Play, Radio, Search, Settings, SkipBack, SkipForward,
@@ -128,8 +128,9 @@ function PlayerBar() {
   const c = p.current;
   return (
     <div data-testid="persistent-player" className="glass fixed inset-x-2 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 rounded-2xl lg:inset-x-4 lg:bottom-4 lg:left-[17rem]">
-      {c && <div className="absolute inset-x-3 top-0 h-[2px] overflow-hidden rounded-full bg-white/10">
-        <div className="h-full bg-gradient-to-r from-pink-500 to-cyan-400" style={{ width: `${p.duration ? (p.time / p.duration) * 100 : 0}%` }} />
+      {c && <div role="slider" aria-label="Seek" aria-valuenow={p.time} data-testid="player-mobile-seek" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); p.seek(((e.clientX - r.left) / r.width) * (p.duration || 0)); }}
+        className="absolute inset-x-3 -top-1 h-3 cursor-pointer overflow-hidden rounded-full bg-transparent before:absolute before:inset-x-0 before:top-1 before:h-[3px] before:rounded-full before:bg-white/10 md:pointer-events-none">
+        <div className="relative top-1 h-[3px] rounded-full bg-gradient-to-r from-pink-500 to-cyan-400" style={{ width: `${p.duration ? (p.time / p.duration) * 100 : 0}%` }} />
       </div>}
       <div className="flex h-16 items-center gap-3 px-3">
         {c ? (
@@ -142,7 +143,7 @@ function PlayerBar() {
           </Link>
         ) : <p className="flex-1 truncate text-sm text-slate-400" data-testid="player-empty">Pick any track to start listening</p>}
         <div className="flex items-center gap-1">
-          <button aria-label="Previous" data-testid="player-prev-button" onClick={p.prev} disabled={!c} className="hidden size-9 place-items-center rounded-full text-slate-300 transition-colors hover:text-white disabled:opacity-40 sm:grid"><SkipBack className="size-4" /></button>
+          <button aria-label="Previous" data-testid="player-prev-button" onClick={p.prev} disabled={!c} className="grid size-9 place-items-center rounded-full text-slate-300 transition-colors hover:text-white disabled:opacity-40"><SkipBack className="size-4" /></button>
           <button aria-label={p.playing ? "Pause" : "Play"} data-testid="player-toggle-button" onClick={p.toggle} disabled={!c} className="grid size-10 place-items-center rounded-full bg-white text-black transition-transform hover:scale-105 disabled:opacity-40">
             {p.playing ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
           </button>
@@ -199,6 +200,13 @@ function BottomNav() {
 
 export default function Layout() {
   const { me } = useMe();
+  const { isSignedIn } = useAuth();
+  const qcl = useQueryClient();
+  const wasSignedIn = useRef<boolean | undefined>(undefined);
+  useEffect(() => { // signing out (or switching account) must not leak the previous user's cached data
+    if (wasSignedIn.current && !isSignedIn) qcl.clear();
+    wasSignedIn.current = isSignedIn;
+  }, [isSignedIn, qcl]);
   const loc = useLocation();
   const nav = useNavigate();
   useEffect(() => {

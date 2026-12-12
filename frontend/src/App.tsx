@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
+import { Home as HomeIcon } from "lucide-react";
 import { SignIn, SignUp } from "@clerk/react";
 import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
 import { PlayerProvider } from "@/lib/player";
@@ -39,7 +40,10 @@ function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="flex flex-col items-center justify-center gap-6 p-4">
-        <div className="lg:hidden"><Logo size={40} /></div>
+        <div className="flex w-full max-w-sm items-center justify-between">
+          <Link to="/" data-testid="auth-logo-home-link" className="lg:invisible"><Logo size={36} /></Link>
+          <Link to="/" data-testid="auth-back-home-button" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/20"><HomeIcon className="size-4" /> Back to home</Link>
+        </div>
         {children}
       </div>
     </div>

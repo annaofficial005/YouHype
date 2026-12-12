@@ -155,7 +155,7 @@ export function TrackActions({ track, vertical = false, size = "md" }: { track: 
     <div className={cn("flex items-center gap-2", vertical && "flex-col gap-4")}>
       {items.map(({ k, icon: Icon, on, n, label, color }) => (
         <div key={k} className={cn("flex items-center gap-1", vertical && "flex-col")}>
-          <motion.button whileTap={{ scale: 0.9 }} aria-label={label} data-testid={`track-${k}-button-${track.id}`} onClick={() => r.act(k)}
+          <motion.button whileTap={{ scale: 0.9 }} aria-label={label} data-testid={`track-${k}-button-${track.id}`} onClick={() => r.act(k)} disabled={r.isPending}
             className={cn("grid place-items-center rounded-full bg-white/5 transition-colors hover:bg-white/10", btn, on ? color : "text-slate-300")}>
             <Icon className={cn(size === "lg" ? "size-6" : "size-4", on && "fill-current")} />
           </motion.button>

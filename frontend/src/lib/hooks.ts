@@ -26,6 +26,7 @@ export function useReact(trackId: string) {
     onSuccess: (r, kind) => {
       qc.setQueryData(["track-state", trackId], r.state);
       qc.invalidateQueries({ queryKey: ["tracks"] });
+      qc.invalidateQueries({ queryKey: ["feed"] });
       qc.invalidateQueries({ queryKey: ["track", trackId] });
       qc.invalidateQueries({ queryKey: ["library"] });
       if (r.points > 0) { toast.success(`+${r.points} HypePoints`); qc.invalidateQueries({ queryKey: ["me"] }); }

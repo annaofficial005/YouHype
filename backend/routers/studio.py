@@ -192,7 +192,8 @@ async def generate(track_id: str, params: VideoParams, m: dict = Depends(current
     t = track["title"]
     docs = []
     a = track["analysis"]
-    hls = a["highlights"][:3]
+    hls = [{**h, "start": round(max(0.0, min(h["start"], a["duration"] - min(params.duration, a["duration"]))), 2)} for h in a["highlights"][:3]]
+    hls = [{**h, "end": round(min(a["duration"], h["start"] + params.duration), 2)} for h in hls]
     if params.custom_start is not None:
         # artist picked the segment on the signal analysis: 3 creative variants of that exact segment
         start = round(max(0.0, min(params.custom_start, a["duration"] - min(params.duration, a["duration"]))), 2)

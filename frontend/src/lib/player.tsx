@@ -53,6 +53,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const a = audio.current;
     if (!a) return;
     if (q) setQueue(q);
+    else setQueue((old) => (old.some((x) => x.id === item.id) ? old : [item]));
     const same = current?.id === item.id && current.src === item.src;
     if (!same) {
       a.src = item.src;

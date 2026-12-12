@@ -85,7 +85,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
   });
   const [pick, setPick] = useState<number | null>(null);
   const gen = useMutation({
-    mutationFn: () => apiPost<Video[]>(`/studio/tracks/${track.id}/generate`, { ...p, custom_start: pick }),
+    mutationFn: () => apiPost<Video[]>(`/studio/tracks/${track.id}/generate`, { ...p, custom_start: pick === null ? null : Math.min(pick, Math.max(0, Math.floor((track.analysis?.duration ?? 0) - Math.min(p.duration, track.analysis?.duration ?? 0)))) }),
     onSuccess: () => { toast.success("Rendering 3 videos — AI copy first, then real MP4 encoding"); qc.invalidateQueries({ queryKey: ["videos", track.id] }); },
     onError: (e) => toast.error(errMsg(e)),
   });
@@ -125,7 +125,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
       </div>
       <button onClick={() => gen.mutate()} disabled={gen.isPending || busy || (p.visual_source === "uploaded" && p.media_ids.length === 0)} data-testid="gen-submit-button"
         className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-pink-500 px-7 py-3 font-semibold text-black transition-opacity disabled:opacity-40">
-        {busy ? <><Loader2 className="size-4 animate-spin" /> Rendering in progress…</> : <><Wand2 className="size-4" /> {pick === null ? "Generate 3 videos" : `Generate 3 videos from ${fmt(pick)}`}</>}
+        {busy ? <><Loader2 className="size-4 animate-spin" /> Rendering in progress…</> : <><Wand2 className="size-4" /> {pick === null ? "Generate 3 videos" : `Generate 3 videos from ${fmt(Math.min(pick, Math.max(0, Math.floor((track.analysis?.duration ?? 0) - Math.min(p.duration, track.analysis?.duration ?? 0)))))}`}</>}
       </button>
     </div>
   );
