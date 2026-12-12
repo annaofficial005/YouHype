@@ -117,7 +117,7 @@ export default function Discover() {
     <div className="relative">
     <div className="no-scrollbar absolute inset-x-0 top-0 z-20 flex gap-2 overflow-x-auto bg-gradient-to-b from-black/70 to-transparent px-4 py-3" data-testid="discover-genre-bar">
       {(["feed", "youtube"] as const).map((m) => (
-        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => setMode(m)} data-testid={`discover-mode-${m}`}
+        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => { if (m === "youtube") box.current?.querySelectorAll("video").forEach((v) => v.pause()); setMode(m); }} data-testid={`discover-mode-${m}`}
           className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors", mode === m ? (m === "youtube" ? "bg-red-600 text-white" : "bg-cyan-400 text-black") : "bg-white/10 text-slate-300")}>
           {m === "feed" ? "hypeJACK feed" : "YouTube picks"}
         </motion.button>

@@ -9,7 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from lib import ai
-from lib.audio import analyze, hypescore
+from lib.audio import analyze, hypescore, rank_windows
 from lib.core import (award, current_member, file_path, file_url, local_from_url, notify, now, require_roles,
                       save_upload)
 from lib.db import db
@@ -192,7 +192,11 @@ async def generate(track_id: str, params: VideoParams, m: dict = Depends(current
     t = track["title"]
     docs = []
     a = track["analysis"]
-    hls = [{**h, "start": round(max(0.0, min(h["start"], a["duration"] - min(params.duration, a["duration"]))), 2)} for h in a["highlights"][:3]]
+    # re-rank windows for the exact requested length (e.g. the best 10 seconds), not a truncated 15s window
+    ec = a.get("energy_curve") or []
+    hls = rank_windows(ec, a.get("onset_curve") or ec, a.get("rep_curve") or [0.0] * len(ec), a.get("beats") or [],
+                       a.get("sections") or [], a["duration"], params.duration) if ec else a["highlights"][:3]
+    hls = [{**h, "start": round(max(0.0, min(h["start"], a["duration"] - min(params.duration, a["duration"]))), 2)} for h in hls]
     hls = [{**h, "end": round(min(a["duration"], h["start"] + params.duration), 2)} for h in hls]
     if params.custom_start is not None:
         # artist picked the segment on the signal analysis: 3 creative variants of that exact segment

@@ -155,38 +155,7 @@ def analyze(path: str, highlight_len: float = 15.0) -> dict:
             label = "Verse"
         sections.append({"start": a, "end": b, "label": label, "energy": round(e, 2)})
 
-    # Highlights: slide a window, score, pick top 3 non-overlapping, snap to beat.
-    cands = []
-    for t in range(0, max(1, secs - L + 1)):
-        e = energy_s[t:t + L].mean()
-        o = onset_s[t:t + L].mean()
-        r = rep_n[t] if t < len(rep_n) else 0
-        pre = energy_s[max(0, t - 4):t].mean() if t >= 4 else energy_s[t]
-        contrast = np.clip((energy_s[t:t + 4].mean() - pre) * 2, 0, 1)
-        s = 0.35 * e + 0.25 * o + 0.25 * r + 0.15 * contrast
-        cands.append((float(s), t, float(e), float(o), float(r), float(contrast)))
-    cands.sort(reverse=True)
-    highlights = []
-    beat_arr = np.array(beats) if beats else np.array([0.0])
-    for s, t, e, o, r, c in cands:
-        if any(abs(t - h["start"]) < L for h in highlights):
-            continue
-        start = float(beat_arr[np.argmin(np.abs(beat_arr - t))])
-        start = max(0.0, min(start, duration - L))
-        reasons = []
-        if r > 0.6: reasons.append("repeats elsewhere in the song (likely hook/chorus)")
-        if e > 0.65: reasons.append("high sustained energy")
-        if o > 0.6: reasons.append("dense rhythmic activity")
-        if c > 0.4: reasons.append("strong energy lift at the entry point")
-        if not reasons: reasons.append("most balanced section for a short clip")
-        sec_label = next((x["label"] for x in sections if x["start"] <= t < x["end"]), "Section")
-        highlights.append({
-            "rank": len(highlights) + 1, "start": round(start, 2), "end": round(start + L, 2),
-            "score": round(s * 100), "label": sec_label, "energy": round(e, 2), "rhythm": round(o, 2),
-            "repetition": round(r, 2), "lift": round(c, 2), "reasons": reasons,
-        })
-        if len(highlights) == 3:
-            break
+    highlights = rank_windows(energy_s, onset_s, rep_n, beats, sections, duration, L)
 
     # Waveform peaks for UI (600 bars)
     nb = 600
@@ -204,7 +173,55 @@ def analyze(path: str, highlight_len: float = 15.0) -> dict:
         "highlights": highlights, "waveform": peaks,
         "energy_curve": [round(float(v), 3) for v in energy_s],
         "highlight_length": L,
+        "onset_curve": [round(float(v), 3) for v in onset_s],
+        "rep_curve": [round(float(v), 3) for v in rep_n],
     }
+
+
+def rank_windows(energy_s, onset_s, rep_n, beats, sections, duration: float, L: int, n: int = 3) -> list[dict]:
+    """Score every L-second window (energy, rhythm, repetition, lift) and return the top n, beat-snapped.
+    Prefers non-overlapping windows; on short recordings relaxes overlap so n candidates are always returned."""
+    energy_s, onset_s, rep_n = np.asarray(energy_s, float), np.asarray(onset_s, float), np.asarray(rep_n, float)
+    secs = len(energy_s)
+    L = max(1, min(int(L), secs))
+    cands = []
+    for t in range(0, max(1, secs - L + 1)):
+        e = energy_s[t:t + L].mean()
+        o = onset_s[t:t + L].mean() if len(onset_s) else 0.0
+        r = rep_n[t] if t < len(rep_n) else 0.0
+        pre = energy_s[max(0, t - 4):t].mean() if t >= 4 else energy_s[t]
+        contrast = np.clip((energy_s[t:t + 4].mean() - pre) * 2, 0, 1)
+        s = 0.35 * e + 0.25 * o + 0.25 * r + 0.15 * contrast
+        cands.append((float(s), t, float(e), float(o), float(r), float(contrast)))
+    cands.sort(reverse=True)
+    beat_arr = np.array(beats) if beats else np.array([0.0])
+    picked: list[tuple] = []
+    for gap in (L, L / 2, 1):  # relax overlap on short songs
+        for c in cands:
+            if len(picked) == n:
+                break
+            if c in picked or any(abs(c[1] - p[1]) < gap for p in picked):
+                continue
+            picked.append(c)
+    while picked and len(picked) < n:  # recording shorter than one window: reuse best start
+        picked.append(picked[0])
+    out = []
+    for s, t, e, o, r, c in picked:
+        start = float(beat_arr[np.argmin(np.abs(beat_arr - t))]) if abs(float(beat_arr[np.argmin(np.abs(beat_arr - t))]) - t) < 1.5 else float(t)
+        start = max(0.0, min(start, duration - L))
+        reasons = []
+        if r > 0.6: reasons.append("repeats elsewhere in the song (likely hook/chorus)")
+        if e > 0.65: reasons.append("high sustained energy")
+        if o > 0.6: reasons.append("dense rhythmic activity")
+        if c > 0.4: reasons.append("strong energy lift at the entry point")
+        if not reasons: reasons.append("most balanced section for a short clip")
+        sec_label = next((x["label"] for x in sections if x["start"] <= t < x["end"]), "Section")
+        out.append({
+            "rank": len(out) + 1, "start": round(start, 2), "end": round(start + L, 2),
+            "score": round(s * 100), "label": sec_label, "energy": round(e, 2), "rhythm": round(o, 2),
+            "repetition": round(r, 2), "lift": round(c, 2), "reasons": reasons,
+        })
+    return out
 
 
 def hypescore(a: dict, stats: dict | None = None) -> dict:

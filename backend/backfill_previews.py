@@ -19,4 +19,5 @@ async def main():
                 print("ok", d["title"])
                 await asyncio.sleep(0.3)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

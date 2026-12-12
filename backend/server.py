@@ -16,9 +16,25 @@ from clerk_auth import clerk_router  # noqa: E402
 from routers import tracks, studio, community  # noqa: E402
 
 
+async def auto_seed():
+    """Fresh deployments start with an empty database: seed the demo catalogue, YouTube picks and REVIVE once."""
+    try:
+        if await db.tracks.count_documents({}) == 0:
+            import seed
+            await seed.main()
+        if await db.yt_picks.count_documents({}) == 0:
+            import seed_extra
+            await seed_extra.main()
+            import backfill_previews
+            await backfill_previews.main()
+    except Exception:  # never block the API on seeding
+        logging.getLogger("seed").exception("auto seed failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.index_task = asyncio.create_task(ensure_indexes())
+    app.state.seed_task = asyncio.create_task(auto_seed())
     # videos interrupted by a restart can never finish: mark them failed so users can re-render
     await db.videos.update_many({"status": {"$in": ["queued", "rendering"]}}, {"$set": {"status": "failed", "error": "Interrupted by a server restart — click Re-render"}})
     yield
