@@ -6,7 +6,10 @@ import { toast } from "sonner";
 import { apiGet, apiPut, errMsg } from "@/lib/api";
 import type { Profile, ProfileUpdate, Role } from "@/lib/types";
 import { useMe } from "@/lib/hooks";
-import { PageHeader, RequireAuth } from "@/components/common";
+import { Overline, PageHeader } from "@/components/common";
+import { Show, SignInButton } from "@clerk/react";
+import { getPrefs, setPrefs, type Prefs } from "@/lib/prefs";
+import { usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -77,4 +80,35 @@ function Inner() {
   );
 }
 
-export default function SettingsPage() { return <RequireAuth><Inner /></RequireAuth>; }
+function AppPrefs() {
+  const [p, setP] = useState<Prefs>(getPrefs);
+  const player = usePlayer();
+  const upd = (x: Partial<Prefs>) => { setP(setPrefs(x)); toast.success("Preference saved on this device"); };
+  return (
+    <section className="mb-10 max-w-3xl space-y-4 rounded-3xl border border-white/10 bg-[#12141D] p-5 md:p-6" data-testid="app-preferences">
+      <Overline color="text-cyan-300">App preferences · no account needed</Overline>
+      <label className="flex items-center gap-3"><Checkbox checked={p.feedSound} onCheckedChange={(v) => upd({ feedSound: !!v })} data-testid="pref-feed-sound" />
+        <span className="text-sm"><b>Play Discover videos with sound</b> — if your browser blocks it, tap "Tap for sound" once.</span></label>
+      <label className="flex items-center gap-3"><Checkbox checked={p.reduceMotion} onCheckedChange={(v) => upd({ reduceMotion: !!v })} data-testid="pref-reduce-motion" />
+        <span className="text-sm"><b>Reduce motion</b> — calmer page transitions.</span></label>
+      <label className="block space-y-1 text-sm"><span><b>Player volume</b> · {Math.round(player.volume * 100)}%</span>
+        <input type="range" min={0} max={1} step={0.05} value={player.volume} onChange={(e) => player.setVolume(Number(e.target.value))} className="w-full max-w-xs accent-cyan-400" data-testid="pref-volume" /></label>
+    </section>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <div>
+      <Show when="signed-in"><Inner /></Show>
+      <Show when="signed-out">
+        <PageHeader over="Settings" color="text-pink-400" title="Settings" sub="Your playback preferences work right away. Sign in to edit your profile, role and privacy." />
+        <div className="mb-8 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-3xl border border-pink-400/20 bg-pink-500/5 p-5" data-testid="settings-signin-card">
+          <p className="text-sm text-slate-300">Profile, account type (listener · artist · creator · partner) and privacy need an account.</p>
+          <SignInButton><button className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black" data-testid="settings-sign-in-button">Sign in / Sign up</button></SignInButton>
+        </div>
+      </Show>
+      <AppPrefs />
+    </div>
+  );
+}

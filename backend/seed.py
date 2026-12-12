@@ -34,6 +34,38 @@ DEMO = [
      "Calor de verano\nDame tu mano\nBaila conmigo\nHasta el final"),
     ("demo_adrian", "Adrian Noir", "Blue Hour Confessions", "R&B", 84, 49, True, IMG + "d39a6943c1ba4d6424005947753d4259206b4832ec0eb879d6c53d5726db5473.jpeg", "cinematic",
      "In the blue hour I confess\nEvery silence, every yes\nStay a little, don't you go\nThere's a feeling you should know"),
+    ("demo_volt", "Voltaire Grid", "Neon Circuit", "Electronic", 128, 50, True, IMG + "1fe40ca441ff49b50d6e2a807a77a10935a466ad8a6325e1396683cb42491887.jpeg", "festival",
+     "Plug me into the night\nNeon circuit, burning bright\nOne more loop and we ignite\nNever coming down tonight"),
+    ("demo_ashes", "The Hollow Ashes", "Static Hearts", "Rock", 140, 52, True, IMG + "6fc63216c990c38b1a0529a254577ab7d4e384a50c5651e3c3ef799d8e923e46.jpeg", "urban",
+     "Static hearts on the radio\nTurn it up and let it go\nWe were loud when the world was slow\nStatic hearts, here we go"),
+    ("demo_bianca", "Bianca Doruu", "Noapte de Aur", "Manele-Pop", 106, 57, True, IMG + "8321b2077ce34cd09c8796e0c857b7202af3fb98f5111e14adee33ed1e41c764.jpeg", "lifestyle",
+     "Noapte de aur, dansam pana-n zori\nInima-mi bate, ma faci sa zbor\nToata lumea canta in cor\nNoapte de aur, noapte de dor"),
+    ("demo_carpati", "Ilie & Munții", "Ceață pe Deal", "Folk", 96, 55, False, IMG + "f7be8389062085a0d1ded119c796029402fdb3e7bdd1774e7812c322ac7ffa1e.jpeg", "storytelling",
+     "Ceata pe deal si dor pe vale\nDrumul meu e lung si moale\nCant-o doina pentru tine\nVino, vino, langa mine"),
+    ("demo_blue", "Theo Blue Quartet", "Late Train to Lisbon", "Jazz", 112, 50, False, IMG + "975fa7cb30abc87b3f3140a10b7672a0b2b299f9dd50527858b9493b61bd9398.jpeg", "cinematic",
+     "Late train to Lisbon\nCity lights in blue\nEvery station whispers\nSomething about you"),
+    ("demo_tape", "Pastel Tape", "Cassette Daydream", "Other", 88, 53, False, IMG + "2a23d81c45310c7b43563311ec79761654cfcbc675bd9186e62bc24e76e47efa.jpeg", "nostalgic",
+     "Rewind the afternoon\nPastel skies in June\nPress play, a daydream tune\nI'll see you soon"),
+    ("demo_cora", "Cora Lune", "Sugar Satellite", "Pop", 122, 60, False, IMG + "243e079cb0adc9957198018828eeb36ec707843c4ee689f3b66f652a365db24b.jpeg", "trending",
+     "Sugar satellite\nSpin me round tonight\nYou're my favourite light\nSugar satellite"),
+    ("demo_dex", "Dex Varo", "Night Shift Gold", "Hip-Hop", 88, 48, True, IMG + "4cf242a5fddef4073e536d35cec738ff3268e0fd2199a60d660cc53b9633c34f.jpeg", "urban",
+     "Night shift, gold chain\nWorking through the rain\nEvery block knows my name\nNight shift, no shame"),
+    ("demo_pier", "Harbor Kids", "Polaroid Pier", "Indie", 110, 52, False, IMG + "bc8ffe97d1b86b77ebbced0607fbd1cdc4314a535109a6646d47ecb23968c72e.jpeg", "nostalgic",
+     "Meet me at the pier\nWhere the polaroids appear\nSummer was so clear\nMeet me at the pier"),
+    ("demo_rosa", "Rosa Fuego", "Fuego Lento", "Latin", 96, 55, True, IMG + "26859680e55a46e7a01a990f12a08843a1665183e30db9cb1ff6b13a24951077.jpeg", "dance challenge",
+     "Fuego lento\nMuevete conmigo\nSiente el momento\nFuego lento"),
+    ("demo_plum", "Maya Plum", "Candle Talk", "R&B", 78, 51, True, IMG + "2e023b10f6ddcd3fa5d6ef67f1fda740103a68b5c07fc7ecef8129a2e951e74d.jpeg", "cinematic",
+     "Candle talk at midnight\nWhisper slow, hold me tight\nEverything feels right\nCandle talk tonight"),
+    ("demo_mod", "Modular Ghost", "Patch Cable Love", "Electronic", 124, 57, True, IMG + "706f2cb1d80915dd8cc99e088c7db12d30dcc961b1ab6e0e546816b4ddc6a0a2.jpeg", "festival",
+     "Patch me in\nLet the signal begin\nFeel it under your skin\nPatch me in"),
+    ("demo_route", "Route 9 Riot", "Desert Strings", "Rock", 132, 52, True, IMG + "7b1778a0264fba637a645919b786297c98ed5afebeed222badac7c2a9a51c9cf.jpeg", "urban",
+     "Desert strings are breaking\nEvery mile we're taking\nHeads up, ground is shaking\nDesert strings"),
+    ("demo_acordeon", "Nelu Acordeon", "Hora de Sambata", "Manele-Pop", 112, 55, False, IMG + "7f78e9497c242aa2abaae836c993656cb04ec82bb112a0037d3d9a1f1ce25923.jpeg", "festival",
+     "Hai la hora, sambata seara\nToata lumea joaca iara\nCanta inima mea\nHora pana dimineata"),
+    ("demo_ia", "Satul Ia", "Casa cu Flori", "Folk", 90, 57, False, IMG + "afb2e5f21755ceccaac94c10def808ca9ffa2c6091720d7ab15f4c5919a9958d.jpeg", "storytelling",
+     "Casa cu flori la margine de sat\nAcolo dorul m-a asteptat\nCant-o poveste de demult\nPe care-n suflet o ascult"),
+    ("demo_keys", "Amber Keys Trio", "Amber Room", "Jazz", 98, 53, False, IMG + "9b9ee29a437fa0b934b2d3a46aa9bfc21657959b4c6173a1eb237b9cce915504.jpeg", "cinematic",
+     "In the amber room\nPiano plays for you\nLate night afternoon\nIn the amber room"),
 ]
 
 
@@ -51,7 +83,11 @@ def tone(freq, dur, kind="saw", amp=0.2):
     return (w * env * amp).astype(np.float32)
 
 
-def synth(bpm, root, minor, seed):
+TIMBRE = {"Rock": ("saw", 2.6), "Jazz": ("sine", 1.1), "Folk": ("sine", 1.2), "Other": ("sine", 1.3), "Electronic": ("saw", 1.8)}
+
+
+def synth(bpm, root, minor, seed, genre="Pop"):
+    wave, drive = TIMBRE.get(genre, ("saw", 1.4))
     rng = np.random.default_rng(seed)
     beat = 60 / bpm
     bar = beat * 4
@@ -77,7 +113,7 @@ def synth(bpm, root, minor, seed):
             chord = prog[b % 4]
             c_root = root + scale[chord % 7]
             for n in (0, 3 if minor else 4, 7):
-                add(tone(midi(c_root + n), bar, "saw", 0.035 if sec != "chorus" else 0.05), pos)
+                add(tone(midi(c_root + n), bar, wave, 0.035 if sec != "chorus" else 0.05), pos)
             if sec != "intro":
                 add(tone(midi(c_root - 24), bar * 0.9, "sine", 0.28), pos)
             for k in range(4):
@@ -94,10 +130,10 @@ def synth(bpm, root, minor, seed):
             if sec == "chorus":
                 for i, nn in enumerate(melody):
                     if (b % 2 == 0) == (i < 4):
-                        add(tone(midi(root + 12 + nn), beat * 0.9, "saw", 0.07), pos + (i % 4) * beat)
+                        add(tone(midi(root + 12 + nn), beat * 0.9, wave, 0.07 if wave == "saw" else 0.12), pos + (i % 4) * beat)
             pos += bar
     peak = np.max(np.abs(out)) + 1e-9
-    return np.tanh(out / peak * 1.4) * 0.9
+    return np.tanh(out / peak * drive) * 0.9
 
 
 def encode(y, path):
@@ -146,7 +182,7 @@ async def main():
         if await db.tracks.find_one({"id": tid}):
             continue
         aname = f"{tid}.mp3"
-        encode(synth(bpm, root, minor, i + 7), file_path("audio", aname))
+        encode(synth(bpm, root, minor, i + 7, genre), file_path("audio", aname))
         a = analyze(str(file_path("audio", aname)))
         stats = {"plays": 0, "likes": 0, "saves": 0, "shares": 0, "votes": 0}
         doc = {"id": tid, "owner_id": uid, "artist_name": name, "title": title, "genre": genre, "cover_url": cover, "audio_url": file_url("audio", aname),
@@ -199,7 +235,7 @@ async def main():
         await db.contests.update_one({"id": cid}, {"$set": {"id": cid, "event_id": "nibiru-live", "name": name, "stage": stage, "date": d, "description":
             "Emerging artists perform one song; the audience votes live.", "prize": prize}, "$setOnInsert": {"status": status}}, upsert=True)
     slots = ["20:00", "20:20", "20:40", "21:00", "21:20", "21:40"]
-    for i, (uid, name, title, *_rest) in enumerate(DEMO):
+    for i, (uid, name, title, *_rest) in enumerate(DEMO[:6]):
         cover = _rest[4]
         await db.performers.update_one({"id": f"perf-{uid}"}, {"$setOnInsert": {"id": f"perf-{uid}", "contest_id": "contest-night-1", "user_id": uid, "stage_name": name,
             "track_id": track_ids[uid], "track_title": title, "cover_url": cover, "bio": "Demo performer profile.", "slot": slots[i], "votes": 0}}, upsert=True)

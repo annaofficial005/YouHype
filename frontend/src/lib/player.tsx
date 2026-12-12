@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
+import { getPrefs } from "@/lib/prefs";
 
 export interface PlayItem {
   id: string; title: string; artist: string; cover: string; src: string;
@@ -23,7 +24,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVol] = useState(0.9);
+  const [volume, setVol] = useState(() => getPrefs().volume);
   const [segmentEnd, setSegmentEnd] = useState<number | null>(null);
   const segRef = useRef<number | null>(null);
 
@@ -40,6 +41,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     a.addEventListener("play", () => setPlaying(true));
     a.addEventListener("pause", () => setPlaying(false));
     a.addEventListener("ended", () => { setPlaying(false); window.dispatchEvent(new Event("yh-ended")); });
+    a.addEventListener("error", () => { setPlaying(false); if (a.src) window.dispatchEvent(new CustomEvent("yh-audio-error", { detail: "this track" })); });
+    a.volume = getPrefs().volume;
     // any video starting playback pauses music so sounds never overlap
     const onVideo = () => a.pause();
     window.addEventListener("yh-video-play", onVideo);
@@ -60,9 +63,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
     segRef.current = end ?? null;
     setSegmentEnd(end ?? null);
-    const go = () => { if (start !== undefined) a.currentTime = start; a.play().catch(() => setPlaying(false)); };
-    if (!same && start !== undefined) a.addEventListener("loadedmetadata", go, { once: true });
-    else go();
+    // play() must run synchronously inside the tap/click (iOS Safari & Chrome autoplay rules); seek once metadata is known.
+    const seekTo = () => { if (start !== undefined) a.currentTime = start; };
+    if (start !== undefined) { if (a.readyState >= 1) seekTo(); else a.addEventListener("loadedmetadata", seekTo, { once: true }); }
+    a.play().catch((err: unknown) => {
+      setPlaying(false);
+      if (err instanceof DOMException && err.name === "NotAllowedError") return;
+      window.dispatchEvent(new CustomEvent("yh-audio-error", { detail: item.title }));
+    });
     window.dispatchEvent(new Event("yh-audio-play"));
   }, [current]);
 
@@ -74,7 +82,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const pause = useCallback(() => audio.current?.pause(), []);
   const seek = useCallback((t: number) => { if (audio.current) audio.current.currentTime = t; }, []);
-  const setVolume = useCallback((v: number) => { setVol(v); if (audio.current) audio.current.volume = v; }, []);
+  const setVolume = useCallback((v: number) => { setVol(v); if (audio.current) audio.current.volume = v; localStorage.setItem("yh-prefs", JSON.stringify({ ...getPrefs(), volume: v })); }, []);
   const step = useCallback((dir: 1 | -1) => {
     if (!current || queue.length === 0) return;
     const i = queue.findIndex((x) => x.id === current.id);

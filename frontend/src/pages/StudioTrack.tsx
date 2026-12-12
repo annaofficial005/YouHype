@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Eye, EyeOff, ImagePlus, Loader2, Megaphone, Package, Pencil, RefreshCw, Trash2, Wand2 } from "lucide-react";
+import { Crosshair, Download, Eye, EyeOff, ImagePlus, Loader2, Megaphone, Package, Pencil, Play, RefreshCw, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiGet, apiPost, apiPut, apiUpload, errMsg } from "@/lib/api";
 import type { CreativeKit, MediaOut, Track, Video, VideoEdit, VideoParams, VideoStyle, Platform } from "@/lib/types";
 import { fmt, useMe } from "@/lib/hooks";
 import { Empty, Overline, RequireAuth } from "@/components/common";
 import { AnalysisPanel } from "@/pages/TrackPage";
-import { HIGHLIGHT_COLORS } from "@/components/Waveform";
+import { HIGHLIGHT_COLORS, Waveform } from "@/components/Waveform";
+import { PostButton } from "@/components/PostDialog";
+import { usePlayer } from "@/lib/player";
+import { toPlay } from "@/lib/hooks";
+import { Area, AreaChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +21,57 @@ const PLATFORMS: Platform[] = ["TikTok", "Instagram Reels", "YouTube Shorts"];
 
 function Chip({ on, onClick, children, testid }: { on: boolean; onClick: () => void; children: React.ReactNode; testid: string }) {
   return <button type="button" onClick={onClick} data-testid={testid} className={cn("rounded-full border px-3 py-1.5 text-sm capitalize transition-colors", on ? "border-cyan-300 bg-cyan-400/15 text-white" : "border-white/10 text-slate-300 hover:border-white/30")}>{children}</button>;
+}
+
+function SignalPicker({ track, duration, pick, setPick }: { track: Track; duration: number; pick: number | null; setPick: (t: number | null) => void }) {
+  const a = track.analysis;
+  const player = usePlayer();
+  if (!a) return null;
+  const maxStart = Math.max(0, Math.floor(a.duration - Math.min(duration, a.duration)));
+  const data = a.energy_curve.map((e, i) => ({ t: i, energy: Math.round(e * 100), section: a.sections.find((s) => s.start <= i && i < s.end)?.label ?? "" }));
+  const chosen = pick !== null ? Math.min(pick, maxStart) : null;
+  const curve = chosen !== null ? a.energy_curve.slice(chosen, chosen + duration) : [];
+  const segEnergy = curve.length ? Math.round((curve.reduce((x, y) => x + y, 0) / curve.length) * 100) : 0;
+  const choose = (t: number) => setPick(Math.max(0, Math.min(Math.round(t), maxStart)));
+  const preview = () => { if (chosen !== null) player.play(toPlay(track), undefined, chosen, chosen + duration); };
+  return (
+    <div className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4" data-testid="signal-picker">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><p className="flex items-center gap-2 font-heading font-semibold"><Crosshair className="size-4 text-pink-300" /> Signal analysis · choose your segment</p>
+          <p className="text-xs text-slate-400">Energy (RMS loudness) per second with detected sections and the 3 AI highlights. Click the chart or waveform to place a {duration}s segment.</p></div>
+        <div className="flex gap-1.5">
+          <button type="button" onClick={() => setPick(null)} data-testid="segment-auto" className={cn("rounded-full border px-3 py-1.5 text-xs", pick === null ? "border-cyan-300 bg-cyan-400/15" : "border-white/15")}>Auto · 3 highlights</button>
+          {a.highlights.map((h) => (
+            <button type="button" key={h.rank} onClick={() => choose(h.start)} data-testid={`segment-use-highlight-${h.rank}`}
+              className={cn("rounded-full border px-3 py-1.5 text-xs", chosen === Math.min(Math.round(h.start), maxStart) ? "bg-white/10" : "")} style={{ borderColor: HIGHLIGHT_COLORS[h.rank - 1] }}>#{h.rank}</button>
+          ))}
+        </div>
+      </div>
+      <div className="h-44 cursor-crosshair" data-testid="signal-energy-chart">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} onClick={(e: unknown) => { const l = (e as { activeLabel?: string | number } | null)?.activeLabel; if (l !== undefined) choose(Number(l)); }}>
+            <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#22D3EE" stopOpacity={0.6} /><stop offset="1" stopColor="#22D3EE" stopOpacity={0} /></linearGradient></defs>
+            <CartesianGrid stroke="#1E2235" vertical={false} />
+            <XAxis dataKey="t" stroke="#64748B" fontSize={10} tickFormatter={(v: number) => fmt(v)} />
+            <YAxis stroke="#64748B" fontSize={10} width={26} domain={[0, 100]} />
+            <Tooltip contentStyle={{ background: "#12141D", border: "1px solid #1E2235", borderRadius: 12 }} labelFormatter={(l: string) => `${fmt(Number(l))} · click to start here`} />
+            {a.highlights.map((h) => <ReferenceArea key={h.rank} x1={Math.round(h.start)} x2={Math.min(data.length - 1, Math.round(h.end))} fill={HIGHLIGHT_COLORS[h.rank - 1]} fillOpacity={0.12} />)}
+            {chosen !== null && <ReferenceArea x1={chosen} x2={Math.min(data.length - 1, chosen + duration)} fill="#FFFFFF" fillOpacity={0.18} stroke="#FFFFFF" strokeDasharray="4 3" />}
+            {a.sections.map((s) => <ReferenceLine key={s.start} x={s.start} stroke="#475569" strokeDasharray="2 4" />)}
+            <Area type="monotone" dataKey="energy" stroke="#22D3EE" fill="url(#eg)" strokeWidth={2} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <Waveform peaks={a.waveform} duration={a.duration} height={56} testid="signal-waveform"
+        highlights={chosen !== null ? [{ ...a.highlights[0], rank: 1, start: chosen, end: chosen + duration, label: "Your pick" }] : a.highlights}
+        progress={player.current?.id === track.id ? player.time : 0} onSeek={choose} />
+      <div className="flex flex-wrap items-center gap-3">
+        <input type="range" min={0} max={maxStart} step={1} value={chosen ?? 0} onChange={(e) => choose(Number(e.target.value))} aria-label="Segment start" data-testid="segment-start-slider" className="min-w-40 flex-1 accent-pink-500" />
+        <span className="font-mono text-xs text-slate-300" data-testid="segment-summary">{chosen === null ? "Auto: one video per ranked highlight" : `${fmt(chosen)} – ${fmt(chosen + duration)} · energy ${segEnergy}`}</span>
+        <button type="button" onClick={preview} disabled={chosen === null} data-testid="segment-preview" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold disabled:opacity-40"><Play className="size-3.5 fill-current" /> Preview segment</button>
+      </div>
+    </div>
+  );
 }
 
 function Generator({ track, busy }: { track: Track; busy: boolean }) {
@@ -28,15 +83,17 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
     onSuccess: (m) => { setMedia((x) => [...x, m]); setP((x) => ({ ...x, visual_source: "uploaded", media_ids: [...x.media_ids, m.id] })); },
     onError: (e) => toast.error(errMsg(e)),
   });
+  const [pick, setPick] = useState<number | null>(null);
   const gen = useMutation({
-    mutationFn: () => apiPost<Video[]>(`/studio/tracks/${track.id}/generate`, p),
+    mutationFn: () => apiPost<Video[]>(`/studio/tracks/${track.id}/generate`, { ...p, custom_start: pick }),
     onSuccess: () => { toast.success("Rendering 3 videos — AI copy first, then real MP4 encoding"); qc.invalidateQueries({ queryKey: ["videos", track.id] }); },
     onError: (e) => toast.error(errMsg(e)),
   });
   return (
     <div className="space-y-5 rounded-3xl border border-cyan-400/20 bg-[#0D1418] p-5 md:p-6" data-testid="video-generator">
       <div><Overline color="text-cyan-300">JACKPOT AI · UGC video generator</Overline><h2 className="mt-1 font-heading text-2xl font-bold">Generate 3 promotional videos</h2>
-        <p className="text-sm text-slate-400">One video per ranked highlight, rendered server-side with FFmpeg as real 9:16 MP4s with synced audio.</p></div>
+        <p className="text-sm text-slate-400">One video per ranked highlight — or 3 creative variants of the segment you pick — rendered server-side with FFmpeg as real 9:16 MP4s with synced audio.</p></div>
+      <SignalPicker track={track} duration={p.duration} pick={pick} setPick={setPick} />
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Duration</p>
         <div className="flex gap-2">{([15, 30, 60] as const).map((d) => <Chip key={d} on={p.duration === d} onClick={() => setP({ ...p, duration: d })} testid={`gen-duration-${d}`}>{d}s</Chip>)}</div></div>
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Content style</p>
@@ -68,7 +125,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
       </div>
       <button onClick={() => gen.mutate()} disabled={gen.isPending || busy || (p.visual_source === "uploaded" && p.media_ids.length === 0)} data-testid="gen-submit-button"
         className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-pink-500 px-7 py-3 font-semibold text-black transition-opacity disabled:opacity-40">
-        {busy ? <><Loader2 className="size-4 animate-spin" /> Rendering in progress…</> : <><Wand2 className="size-4" /> Generate 3 videos</>}
+        {busy ? <><Loader2 className="size-4 animate-spin" /> Rendering in progress…</> : <><Wand2 className="size-4" /> {pick === null ? "Generate 3 videos" : `Generate 3 videos from ${fmt(pick)}`}</>}
       </button>
     </div>
   );
@@ -142,6 +199,7 @@ function VideoCard({ v }: { v: Video }) {
         <p className="line-clamp-1 text-xs text-cyan-300">{v.hashtags.map((h) => `#${h}`).join(" ")}</p>
         <p className="font-mono text-[10px] text-slate-500">{v.params.style} · {v.params.platform} · copy: {v.copy_source === "ai" ? "AI (Claude)" : v.copy_source === "template" ? "template (AI unavailable)" : "pending"}</p>
         <div className="flex flex-wrap gap-1.5 pt-1">
+          {v.status === "done" && <PostButton v={v} />}
           {v.status === "done" && <a href={v.video_url} download={`${v.track_title}-${v.highlight.rank}.mp4`} data-testid={`video-download-${v.id}`} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black"><Download className="size-3.5" /> MP4</a>}
           {v.status === "done" && <button onClick={async () => { setPkg(true); await downloadPackage(v.id); setPkg(false); }} data-testid={`video-package-${v.id}`} className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs">{pkg ? <Loader2 className="size-3.5 animate-spin" /> : <Package className="size-3.5" />} Pack</button>}
           {v.status === "done" && <button onClick={() => pub.mutate()} data-testid={`video-publish-${v.id}`} className={cn("inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs", v.published ? "border-lime-300/50 text-lime-200" : "border-white/15")}>{v.published ? <><Eye className="size-3.5" /> Live</> : <><EyeOff className="size-3.5" /> Publish</>}</button>}

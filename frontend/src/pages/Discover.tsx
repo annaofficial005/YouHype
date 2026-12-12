@@ -10,6 +10,8 @@ import { usePlayer } from "@/lib/player";
 import { toPlay, useMe } from "@/lib/hooks";
 import { Cover, Empty, TrackActions } from "@/components/common";
 import { MiniEq } from "@/components/Waveform";
+import { getPrefs } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
 
 function FollowButton({ artistId }: { artistId: string }) {
   const { isSignedIn, me } = useMe();
@@ -33,8 +35,12 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
-    if (active) { v.currentTime = 0; v.play().then(() => { if (!v.muted) window.dispatchEvent(new Event("yh-video-play")); }).catch(() => setPaused(true)); setPaused(false); }
-    else v.pause();
+    if (active) {
+      v.currentTime = 0; v.muted = muted; setPaused(false);
+      v.play().then(() => { if (!v.muted) window.dispatchEvent(new Event("yh-video-play")); })
+        .catch(() => { v.muted = true; setMuted(true); v.play().catch(() => setPaused(true)); }); // browser blocked sound: fall back to muted autoplay
+    } else v.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
   useEffect(() => { const pause = () => vid.current?.pause(); window.addEventListener("yh-audio-play", pause); return () => window.removeEventListener("yh-audio-play", pause); }, []);
   const playingThis = p.current?.id === t.id && p.playing;
@@ -45,8 +51,9 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
           <video ref={vid} src={item.video.video_url} poster={item.video.thumb_url} loop playsInline muted={muted} className="h-full max-w-full object-contain"
             onClick={() => { const v = vid.current; if (!v) return; if (v.paused) { v.play(); setPaused(false); } else { v.pause(); setPaused(true); } }} data-testid="feed-video" />
           {paused && <Play className="pointer-events-none absolute size-16 fill-white/80 text-white/80" />}
-          <button onClick={() => { setMuted(!muted); if (muted) window.dispatchEvent(new Event("yh-video-play")); }} aria-label={muted ? "Unmute" : "Mute"} data-testid="feed-mute-toggle"
-            className="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-black/50 backdrop-blur">{muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}</button>
+          <button onClick={() => { const v = vid.current; setMuted(!muted); if (v) { v.muted = !muted; if (muted) { v.play().catch(() => undefined); window.dispatchEvent(new Event("yh-video-play")); } } }} aria-label={muted ? "Unmute" : "Mute"} data-testid="feed-mute-toggle"
+            className={cn("absolute left-4 top-16 flex h-10 items-center gap-2 rounded-full bg-black/60 px-3 text-sm font-semibold backdrop-blur transition-colors", muted && "animate-pulse bg-pink-500/80")}>
+            {muted ? <><VolumeX className="size-5" /> Tap for sound</> : <Volume2 className="size-5" />}</button>
         </div>
       ) : (
         <div className="absolute inset-0">
@@ -79,9 +86,12 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
 }
 
 export default function Discover() {
-  const feed = useQuery({ queryKey: ["feed"], queryFn: () => apiGet<FeedItem[]>("/feed") });
+  const [genre, setGenre] = useState("");
+  const genres = useQuery({ queryKey: ["genres"], queryFn: () => apiGet<string[]>("/genres") });
+  const feed = useQuery({ queryKey: ["feed", genre], queryFn: () => apiGet<FeedItem[]>(`/feed?genre=${encodeURIComponent(genre)}`) });
   const [active, setActive] = useState(0);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(() => !getPrefs().feedSound);
+  useEffect(() => { setActive(0); box.current?.scrollTo({ top: 0 }); }, [genre]);
   const box = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = box.current;
@@ -101,14 +111,24 @@ export default function Discover() {
   }, []);
   if (feed.isError) return <div className="p-6"><Empty title="Feed unavailable" body="We couldn't load the feed. Check your connection and refresh." /></div>;
   return (
+    <div className="relative">
+    <div className="no-scrollbar absolute inset-x-0 top-0 z-20 flex gap-2 overflow-x-auto bg-gradient-to-b from-black/70 to-transparent px-4 py-3" data-testid="discover-genre-bar">
+      {["", ...(genres.data ?? [])].map((g) => (
+        <motion.button key={g || "all"} whileTap={{ scale: 0.9 }} onClick={() => setGenre(g)} data-testid={`discover-genre-${g || "all"}`}
+          className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold backdrop-blur transition-colors", genre === g ? "border-pink-400 bg-pink-500 text-white" : "border-white/20 bg-black/40 text-slate-200 hover:bg-white/10")}>
+          {g || "For you"}
+        </motion.button>
+      ))}
+    </div>
     <div ref={box} data-testid="discover-feed" className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
       {feed.isLoading && <div className="grid h-full place-items-center text-slate-400">Loading feed…</div>}
-      {(feed.data ?? []).length === 0 && !feed.isLoading && <div className="p-6"><Empty title="Nothing in the feed yet" body="Publish a hypeJACK video from the Studio to appear here." /></div>}
+      {(feed.data ?? []).length === 0 && !feed.isLoading && <div className="p-6 pt-20"><Empty title={genre ? `No ${genre} tracks yet` : "Nothing in the feed yet"} body="Publish a hypeJACK video from the Studio to appear here." /></div>}
       {(feed.data ?? []).map((it, i) => (
         <div key={`${it.kind}-${it.video?.id ?? it.track.id}`} data-idx={i}>
           <Slide item={it} active={i === active} muted={muted} setMuted={setMuted} />
         </div>
       ))}
+    </div>
     </div>
   );
 }

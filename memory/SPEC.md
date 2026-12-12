@@ -24,3 +24,12 @@ Dashboard: totals from tracks.stats, 14-day series from events collection.
 ## Seed (python backend/seed.py, idempotent)
 6 demo artists (user_id demo_luna, demo_kairo, demo_neon, demo_mira, demo_sole, demo_adrian) with ORIGINAL synthesized demo tracks (demo-track-1..6), each with one published rendered video. All stats start at 0 (no fake engagement).
 Demo campaigns demo-camp-1..3, 8 demo creator profiles (labelled demo), 6 rewards, radio entries for current week. NIBIRU images are AI concept visuals, labelled.
+
+## Iteration 2 (user feedback, Romanian)
+- Topbar: Back (data-testid topbar-back-button) + Home (topbar-home-button) on every page except "/"; nav icons animate on hover/tap/active; page fade transitions.
+- Audio: player.play() now calls audio.play() synchronously inside the click (iOS/Chrome gesture rules), seeks after metadata; errors toast. Discover videos start with sound if pref allows, fall back to muted + pulsing "Tap for sound".
+- Settings (/settings) works signed-out: device preferences (feed sound, reduce motion, volume) in localStorage `yh-prefs`; profile section only when signed in.
+- Discover: genre chip bar (/api/feed?genre=). Seed now has 22 demo tracks covering all 12 genres (Pop, Hip-Hop, Dance, Indie, Latin, R&B, Electronic, Rock, Manele-Pop, Folk, Jazz, Other), each with a published rendered video.
+- Studio: "Signal analysis · choose your segment" (energy-per-second chart + waveform + slider + highlight shortcuts + preview); VideoParams.custom_start → 3 variants of that segment.
+- "Post" button on finished videos opens a ready-to-post dialog: Web Share of the MP4 file to the TikTok app (phones), Download MP4, Copy caption & hashtags, open the real TikTok upload page (tiktok.com/tiktokstudio/upload) in a new window. No auto-posting (TikTok direct-post API not connected).
+- Code review fixes: atomic reward stock decrement with refund; duplicate-key safe reactions & points.

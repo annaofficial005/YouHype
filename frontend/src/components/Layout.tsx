@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
 import { Show, SignInButton, UserButton } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BarChart3, Bell, Disc3, Flame, Gift, Home, Library, Menu, Pause, Play, Radio, Search, Settings, SkipBack, SkipForward,
+  ArrowLeft, BarChart3, Bell, Disc3, Flame, Gift, Home, Library, Menu, Pause, Play, Radio, Search, Settings, SkipBack, SkipForward,
   Sparkles, Ticket, Users, Volume2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,6 +15,7 @@ import { fmt, useMe } from "@/lib/hooks";
 import type { Notification } from "@/lib/types";
 import { Logo } from "@/components/common";
 import { MiniEq } from "@/components/Waveform";
+import { getPrefs } from "@/lib/prefs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -39,7 +42,10 @@ function NavItem({ item, onClick }: { item: (typeof NAV)[number]; onClick?: () =
         isActive ? "bg-white/[0.07] text-white" : "text-slate-400 hover:bg-white/[0.04] hover:text-white")}>
       {({ isActive }) => (
         <>
-          <Icon className="size-[18px]" style={{ color: isActive ? item.color : undefined }} />
+          <motion.span className="grid place-items-center" whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.8 }}
+            animate={isActive ? { scale: [1, 1.35, 1], rotate: [0, -12, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.45 }}>
+            <Icon className="size-[18px]" style={{ color: isActive ? item.color : undefined, filter: isActive ? `drop-shadow(0 0 6px ${item.color})` : undefined }} />
+          </motion.span>
           {item.label}
           {isActive && <span className="ml-auto size-1.5 rounded-full" style={{ background: item.color }} />}
         </>
@@ -83,7 +89,19 @@ function Topbar() {
   return (
     <header className="pt-safe sticky top-0 z-30 border-b border-white/5 bg-[#0B0C10]/80 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4 md:px-8">
-        <Link to="/" className="lg:hidden" data-testid="mobile-logo-link"><Logo size={32} withText={false} /></Link>
+        {loc.pathname !== "/" ? (
+          <div className="flex items-center gap-1.5">
+            <motion.button whileTap={{ scale: 0.85 }} aria-label="Back" data-testid="topbar-back-button"
+              onClick={() => ((window.history.state as { idx?: number } | null)?.idx ? nav(-1) : nav("/"))}
+              className="grid size-10 place-items-center rounded-full bg-white/5 transition-colors hover:bg-white/15"><ArrowLeft className="size-[18px]" /></motion.button>
+            <motion.div whileTap={{ scale: 0.85 }}>
+              <Link to="/" aria-label="Back to home" data-testid="topbar-home-button"
+                className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-pink-500/25 to-orange-400/20 px-3 text-sm font-semibold transition-colors hover:from-pink-500/40">
+                <Home className="size-[18px] text-pink-300" /><span className="hidden sm:inline">Home</span>
+              </Link>
+            </motion.div>
+          </div>
+        ) : <Link to="/" className="lg:hidden" data-testid="mobile-logo-link"><Logo size={32} withText={false} /></Link>}
         <form className="relative flex-1 md:max-w-md" onSubmit={(e) => { e.preventDefault(); if (q.trim()) nav(`/search?q=${encodeURIComponent(q.trim())}`); }}>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search songs, artists, hits, campaigns"
@@ -155,7 +173,10 @@ function BottomNav() {
           const Icon = n.icon;
           return (
             <NavLink key={n.to} to={n.to} data-testid={`bottom-nav-${n.to.replace("/", "") || "home"}`} className="flex flex-col items-center justify-center gap-1 text-[11px]">
-              <Icon className="size-5" style={{ color: active ? n.color : "#94A3B8" }} />
+              <motion.span whileTap={{ scale: 0.75 }} animate={active ? { y: [0, -6, 0], scale: [1, 1.25, 1.1] } : { y: 0, scale: 1 }} transition={{ duration: 0.4 }}
+                className="grid place-items-center rounded-full px-3 py-0.5" style={{ background: active ? `${n.color}22` : "transparent" }}>
+                <Icon className="size-5" style={{ color: active ? n.color : "#94A3B8" }} />
+              </motion.span>
               <span className={active ? "text-white" : "text-slate-400"}>{n.short ?? n.label}</span>
             </NavLink>
           );
@@ -184,6 +205,11 @@ export default function Layout() {
     if (me && !me.onboarded && loc.pathname !== "/settings") nav("/settings?welcome=1", { replace: true });
   }, [me, loc.pathname, nav]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [loc.pathname]);
+  useEffect(() => {
+    const onErr = (e: Event) => toast.error(`Couldn't play ${(e as CustomEvent<string>).detail} — check your connection and try again`);
+    window.addEventListener("yh-audio-error", onErr);
+    return () => window.removeEventListener("yh-audio-error", onErr);
+  }, []);
   const immersive = loc.pathname === "/discover";
   return (
     <div className="min-h-dvh bg-[#0B0C10] text-slate-50">
@@ -195,7 +221,11 @@ export default function Layout() {
       <div className="lg:pl-64">
         <Topbar />
         <main className={cn(immersive ? "" : "px-4 py-6 md:px-8 md:py-10", "pb-40 lg:pb-28")}>
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <motion.div key={loc.pathname} initial={{ opacity: 0, y: getPrefs().reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
       <PlayerBar />

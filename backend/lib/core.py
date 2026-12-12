@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from pymongo.errors import DuplicateKeyError
 from fastapi import Depends, HTTPException, Request, UploadFile
 
 from clerk_auth import require_user, verify_session_token
@@ -99,8 +100,11 @@ async def award(user_id: str, action: str, points: int, ref: str, label: str) ->
     grant = max(0, min(points, DAILY_POINT_CAP - used))
     if grant <= 0:
         return 0
-    await db.points_ledger.insert_one({"id": str(uuid.uuid4()), "user_id": user_id, "action": action, "ref": ref, "label": label,
-                                       "points": grant, "day": day, "created_at": now()})
+    try:
+        await db.points_ledger.insert_one({"id": str(uuid.uuid4()), "user_id": user_id, "action": action, "ref": ref, "label": label,
+                                           "points": grant, "day": day, "created_at": now()})
+    except DuplicateKeyError:  # concurrent duplicate action — already granted
+        return 0
     await db.users.update_one({"user_id": user_id}, {"$inc": {"hype_points": grant}})
     return grant
 

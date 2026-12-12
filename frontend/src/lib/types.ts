@@ -30,7 +30,7 @@ export type VideoStyle = "lifestyle" | "dance challenge" | "pov" | "storytelling
 export type Platform = "TikTok" | "Instagram Reels" | "YouTube Shorts";
 export interface VideoParams {
   duration: 15 | 30 | 60; style: VideoStyle; audience: string; objective: string; platform: Platform;
-  visual_source: "ai" | "cover" | "uploaded"; media_ids: string[];
+  visual_source: "ai" | "cover" | "uploaded"; media_ids: string[]; custom_start?: number | null;
 }
 export interface Video {
   id: string; track_id: string; owner_id: string; batch_id: string; status: "queued" | "rendering" | "done" | "failed";

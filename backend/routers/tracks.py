@@ -2,6 +2,8 @@
 import re
 import uuid
 
+from pymongo.errors import DuplicateKeyError
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 
@@ -123,7 +125,11 @@ async def react(track_id: str, body: ReactIn, m: dict = Depends(current_member))
         else:
             if kind == "vote" and uid == t["owner_id"]:
                 raise HTTPException(400, "You can't vote for your own track")
-            await db.reactions.insert_one({"user_id": uid, "target_id": track_id, "kind": kind, "created_at": now()})
+            try:
+                await db.reactions.insert_one({"user_id": uid, "target_id": track_id, "kind": kind, "created_at": now()})
+            except DuplicateKeyError:  # double-tap: first request already counted it
+                d = await db.tracks.find_one({"id": track_id}, {"stats": 1})
+                return ReactOut(stats=Stats(**d["stats"]), state=await _state(uid, track_id, t["owner_id"]), points=0)
             await db.tracks.update_one({"id": track_id}, {"$inc": {f"stats.{field}": 1}})
             await log_event(track_id, t["owner_id"], field)
             pts = await award(uid, f"discover_{kind}", 1 if kind != "vote" else 2, track_id, f"{kind.title()} on {t['title']}")
@@ -135,13 +141,17 @@ async def react(track_id: str, body: ReactIn, m: dict = Depends(current_member))
 
 
 @router.get("/feed", response_model=list[FeedItem])
-async def feed(limit: int = 30):
-    vids = await db.videos.find({"published": True, "status": "done"}, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
+async def feed(limit: int = 30, genre: str = ""):
+    gf = {"genre": genre} if genre else {}
+    vf: dict = {"published": True, "status": "done"}
+    if genre:
+        vf["track_id"] = {"$in": [t["id"] async for t in db.tracks.find({**PUBLIC, **gf}, {"id": 1})]}
+    vids = await db.videos.find(vf, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
     ids = {v["track_id"] for v in vids}
     tracks = {t["id"]: t async for t in db.tracks.find({"id": {"$in": list(ids)}}, {"_id": 0, "analysis": 0})}
     items = [FeedItem(kind="video", track=to_track(tracks[v["track_id"]]), video=to_video(v)) for v in vids if v["track_id"] in tracks]
     covered = {i.track.id for i in items}
-    rest = await db.tracks.find({**PUBLIC, "id": {"$nin": list(covered)}}, {"_id": 0, "analysis": 0}).sort("trend", -1).limit(limit).to_list(limit)
+    rest = await db.tracks.find({**PUBLIC, **gf, "id": {"$nin": list(covered)}}, {"_id": 0, "analysis": 0}).sort("trend", -1).limit(limit).to_list(limit)
     items += [FeedItem(kind="track", track=to_track(t)) for t in rest]
     # interleave videos and tracks for a varied feed
     v_items = [i for i in items if i.kind == "video"]

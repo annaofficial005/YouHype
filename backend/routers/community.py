@@ -376,7 +376,9 @@ async def redeem(rid: str, m: dict = Depends(current_member)):
     u = await db.users.find_one_and_update({"user_id": m["user_id"], "hype_points": {"$gte": r["cost"]}}, {"$inc": {"hype_points": -r["cost"]}})
     if not u:
         raise HTTPException(400, f"Not enough HypePoints — you need {r['cost']}")
-    await db.rewards.update_one({"id": rid}, {"$inc": {"stock": -1}})
+    if not await db.rewards.find_one_and_update({"id": rid, "stock": {"$gt": 0}}, {"$inc": {"stock": -1}}):
+        await db.users.update_one({"user_id": m["user_id"]}, {"$inc": {"hype_points": r["cost"]}})  # refund
+        raise HTTPException(409, "Out of stock")
     code = "YH-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=8))
     red = Redemption(id=str(uuid.uuid4()), reward_id=rid, reward_name=r["name"], code=code, created_at=now())
     await db.redemptions.insert_one({**red.model_dump(), "user_id": m["user_id"]})

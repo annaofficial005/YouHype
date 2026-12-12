@@ -9,6 +9,7 @@ import type { Application, CampaignDetail, Campaign } from "@/lib/types";
 import { useMe } from "@/lib/hooks";
 import { Cover, Empty, Overline } from "@/components/common";
 import { downloadPackage } from "@/pages/StudioTrack";
+import { PostButton } from "@/components/PostDialog";
 
 const inp = "h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-lime-300/60";
 
@@ -52,7 +53,8 @@ export default function CampaignPage() {
           {d.videos.map((v) => (
             <div key={v.id} className="space-y-2" data-testid={`campaign-video-${v.id}`}>
               <video src={v.video_url} poster={v.thumb_url} controls playsInline preload="none" className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" onPlay={() => window.dispatchEvent(new Event("yh-video-play"))} />
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
+                <PostButton v={v} />
                 <a href={v.video_url} download data-testid={`campaign-video-download-${v.id}`} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black"><Download className="size-3.5" /> MP4</a>
                 {isSignedIn && <button onClick={() => downloadPackage(v.id)} data-testid={`campaign-video-package-${v.id}`} className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs"><Package className="size-3.5" /> Pack</button>}
               </div>

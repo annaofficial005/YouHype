@@ -135,6 +135,7 @@ class VideoParams(BaseModel):
     platform: Literal["TikTok", "Instagram Reels", "YouTube Shorts"] = "TikTok"
     visual_source: Literal["ai", "cover", "uploaded"] = "cover"
     media_ids: list[str] = []
+    custom_start: Optional[float] = Field(None, ge=0)  # artist-picked segment start (seconds); None = 3 auto highlights
 
 
 class Video(BaseModel):

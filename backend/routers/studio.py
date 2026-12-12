@@ -191,7 +191,17 @@ async def generate(track_id: str, params: VideoParams, m: dict = Depends(current
     batch_id = str(uuid.uuid4())
     t = track["title"]
     docs = []
-    for h in track["analysis"]["highlights"][:3]:
+    a = track["analysis"]
+    hls = a["highlights"][:3]
+    if params.custom_start is not None:
+        # artist picked the segment on the signal analysis: 3 creative variants of that exact segment
+        start = round(max(0.0, min(params.custom_start, a["duration"] - min(params.duration, a["duration"]))), 2)
+        curve = a["energy_curve"][int(start):int(start) + params.duration] or [0]
+        energy = round(sum(curve) / len(curve), 2)
+        label = next((s["label"] for s in a["sections"] if s["start"] <= start < s["end"]), "Section")
+        hls = [{"rank": r, "start": start, "end": round(start + params.duration, 2), "score": round(energy * 100), "label": f"Your pick · {label}",
+                "energy": energy, "rhythm": 0, "repetition": 0, "lift": 0, "reasons": ["selected manually from the signal analysis"]} for r in (1, 2, 3)]
+    for h in hls:
         docs.append({"id": str(uuid.uuid4()), "track_id": track_id, "owner_id": m["user_id"], "batch_id": batch_id, "status": "queued",
                      "progress": 0, "error": "", "params": params.model_dump(), "highlight": h, "hook": "", "captions": [], "cta": "",
                      "description": "", "hashtags": [], "concept": "", "copy_source": "", "video_url": "", "thumb_url": "",
