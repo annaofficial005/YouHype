@@ -16,33 +16,38 @@ from clerk_auth import clerk_router  # noqa: E402
 from routers import tracks, studio, community, indie  # noqa: E402
 
 
-async def auto_seed():
-    """Fresh deployments start with an empty database: seed the demo catalogue, YouTube picks and REVIVE once."""
+async def _step(name: str, cond, run) -> None:
+    """One independent seed step: a failure is logged and never stops the following steps."""
     try:
-        if await db.tracks.count_documents({}) == 0:
-            import seed
-            await seed.main()
-        if await db.yt_picks.count_documents({}) == 0:
-            import seed_extra
-            await seed_extra.main()
-            import backfill_previews
-            await backfill_previews.main()
-            import yt_views
-            await yt_views.main()
-        if await db.stock_clips.count_documents({}) == 0:
-            import build_stock_library
-            await build_stock_library.main()
-        if await db.indie_tracks.count_documents({}) == 0:
-            import audius_seed
-            await audius_seed.main()
-        if await db.indie_tracks.count_documents({"featured": True, "video_status": {"$ne": "done"}}):
-            import render_foryou
-            await render_foryou.main()
-        if not await db.rewards.find_one({"id": "rw-emag-voucher"}):
-            import seed_sponsors
-            await seed_sponsors.main()
-    except Exception:  # never block the API on seeding
-        logging.getLogger("seed").exception("auto seed failed")
+        if await cond():
+            await run()
+    except Exception:
+        logging.getLogger("seed").exception("auto seed step failed: %s", name)
+
+
+async def auto_seed():
+    """Fresh deployments start with an empty database. Requested catalogues first (sponsors, independent songs,
+    footage, For you renders), then the demo catalogue; each step is isolated."""
+    import audius_seed, backfill_previews, build_stock_library, render_foryou, seed, seed_extra, seed_sponsors, yt_views  # noqa: E401
+
+    async def extra():
+        await seed_extra.main()
+        await backfill_previews.main()
+        await yt_views.main()
+    await _step("sponsors", lambda: _missing(db.rewards, {"id": "rw-emag-voucher"}), seed_sponsors.main)
+    await _step("indie", lambda: _missing(db.indie_tracks, {}), audius_seed.main)
+    await _step("stock", lambda: _missing(db.stock_clips, {}), build_stock_library.main)
+    await _step("foryou", lambda: _exists(db.indie_tracks, {"featured": True, "active": {"$ne": False}, "video_status": {"$ne": "done"}}), render_foryou.main)
+    await _step("revive+picks", lambda: _missing(db.yt_picks, {}), extra)
+    await _step("demo", lambda: _missing(db.tracks, {}), seed.main)
+
+
+async def _missing(coll, q) -> bool:
+    return await coll.find_one(q) is None
+
+
+async def _exists(coll, q) -> bool:
+    return await coll.find_one(q) is not None
 
 
 @asynccontextmanager

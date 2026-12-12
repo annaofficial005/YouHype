@@ -14,6 +14,7 @@ from lib.core import (award, current_member, file_path, file_url, local_from_url
                       save_upload)
 from lib.db import db
 from lib.render import cut_audio, render_video
+from lib.stock import pick_clips
 from models.schemas import CreativeKit, MediaOut, RenderIn, Track, Video, VideoEdit, VideoParams
 from routers.tracks import GENRES, to_track, to_video
 
@@ -144,6 +145,10 @@ async def _run_batch(batch_id: str, track: dict, params: dict, regenerate_ids: l
         audio_path = local_from_url(track["audio_url"])
         if not audio_path:
             raise RuntimeError("Audio file missing")
+        clips: list[str] = []
+        if params["visual_source"] == "cover":  # default mode: real beat-synced stock footage matching the song's mood
+            an = track.get("analysis") or {}
+            clips, _ = await pick_clips(an.get("energy", 0.5), an.get("bpm", 110), params["style"], 6, hash(batch_id) % 10_000)
         for v in sorted(vids, key=lambda x: x["highlight"]["rank"]):
             v = await db.videos.find_one({"id": v["id"]}, {"_id": 0})
             await db.videos.update_one({"id": v["id"]}, {"$set": {"status": "rendering", "progress": 1, "error": ""}})
@@ -162,7 +167,8 @@ async def _run_batch(batch_id: str, track: dict, params: dict, regenerate_ids: l
                         render_video, audio_path=audio_path, start=v["highlight"]["start"], duration=params["duration"],
                         beats=track["analysis"]["beats"], images=rot, hook=v["hook"], captions=v["captions"], cta=v["cta"],
                         artist=track["artist_name"], title=track["title"], style=params["style"], platform=params["platform"],
-                        out_path=str(file_path("videos", name + ".mp4")), thumb_path=str(file_path("images", name + ".jpg")), progress=prog)
+                        out_path=str(file_path("videos", name + ".mp4")), thumb_path=str(file_path("images", name + ".jpg")), progress=prog,
+                        clips=clips[v["highlight"]["rank"] - 1:] + clips[:v["highlight"]["rank"] - 1] if clips else None)
                 await db.videos.update_one({"id": v["id"]}, {"$set": {"status": "done", "progress": 100,
                     "video_url": file_url("videos", name + ".mp4"), "thumb_url": file_url("images", name + ".jpg")}})
             except Exception as exc:

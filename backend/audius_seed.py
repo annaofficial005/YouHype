@@ -15,9 +15,10 @@ APP = {"app_name": "YouHype"}
 GENRES = {
     "Pop": ["Pop", "Hyperpop"], "Hip-Hop": ["Hip-Hop/Rap", "Trap"], "Dance": ["House", "Disco", "Deep House", "Dance"],
     "Indie": ["Alternative"], "Latin": ["Latin", "Moombahton", "Reggae"], "R&B": ["R&B/Soul"], "Electronic": ["Electronic", "Techno"],
-    "Rock": ["Rock", "Punk", "Metal"], "Manele-Pop": ["World"], "Folk": ["Folk", "Acoustic"], "Jazz": ["Jazz"], "Other": ["Funk", "Experimental"],
+    "Rock": ["Rock", "Punk", "Metal"], "Folk": ["Folk", "Acoustic"], "Jazz": ["Jazz"], "Other": ["Funk", "Experimental"],
 }
-SEARCH = {"Manele-Pop": ["balkan", "romania", "gypsy", "manele"]}
+# Manele-Pop is intentionally absent: Audius has no genuine independent manele, and relabelling World/Latin songs would be wrong.
+SEARCH: dict[str, list[str]] = {}
 BAD = ("mix", "remix", "type beat", "sample", "clip", "podcast", "episode", "intro", "snippet", "cover", "bootleg", "flip", "edit", "loop")
 
 

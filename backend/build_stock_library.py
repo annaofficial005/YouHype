@@ -27,7 +27,8 @@ MOODS = {
 PER_MOOD = 10
 BLOCK = ("trump", "obama", "biden", "putin", "president", "election", "campaign", "attack", "destruction", "war ", "protest",
          "police", "clash", "hurricane", "storm", "flood", "rendering", "memorial", "military", "army", "funeral", "church",
-         "mosque", "temple", "religious", "jewish", "accident", "crash", "fire in", "simulation")
+         "mosque", "temple", "religious", "jewish", "accident", "crash", "fire in", "simulation",
+         "wiki", "screencast", "tutorial", "screen", "software", "interface")
 OK_LICENSES = ("cc0", "public domain", "cc by")
 UA = {"User-Agent": "YouHype/1.0 (contact@nexthit.example) httpx"}
 API = "https://commons.wikimedia.org/w/api.php"

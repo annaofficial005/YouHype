@@ -108,7 +108,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
       </div>
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Visuals</p>
         <div className="flex flex-wrap gap-2">
-          <Chip on={p.visual_source === "cover"} onClick={() => setP({ ...p, visual_source: "cover" })} testid="gen-visual-cover">Cover art + motion graphics</Chip>
+          <Chip on={p.visual_source === "cover"} onClick={() => setP({ ...p, visual_source: "cover" })} testid="gen-visual-cover">Real footage, synced to the beat</Chip>
           <Chip on={p.visual_source === "ai"} onClick={() => setP({ ...p, visual_source: "ai" })} testid="gen-visual-ai">AI creator scenes · 2 long sequences</Chip>
           <Chip on={p.visual_source === "uploaded"} onClick={() => setP({ ...p, visual_source: "uploaded" })} testid="gen-visual-uploaded">My uploaded photos</Chip>
         </div>
