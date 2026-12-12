@@ -1,0 +1,103 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { apiPost } from "@/lib/api";
+
+export interface PlayItem {
+  id: string; title: string; artist: string; cover: string; src: string;
+  kind: "track" | "revive"; link?: string;
+}
+
+interface PlayerCtx {
+  current: PlayItem | null; playing: boolean; time: number; duration: number; volume: number;
+  segmentEnd: number | null;
+  play: (item: PlayItem, queue?: PlayItem[], start?: number, end?: number) => void;
+  toggle: () => void; seek: (t: number) => void; next: () => void; prev: () => void;
+  setVolume: (v: number) => void; pause: () => void;
+}
+
+const Ctx = createContext<PlayerCtx | null>(null);
+
+export function PlayerProvider({ children }: { children: React.ReactNode }) {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [current, setCurrent] = useState<PlayItem | null>(null);
+  const [queue, setQueue] = useState<PlayItem[]>([]);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVol] = useState(0.9);
+  const [segmentEnd, setSegmentEnd] = useState<number | null>(null);
+  const segRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const a = new Audio();
+    a.preload = "metadata";
+    audio.current = a;
+    const onTime = () => {
+      setTime(a.currentTime);
+      if (segRef.current !== null && a.currentTime >= segRef.current) { a.pause(); segRef.current = null; setSegmentEnd(null); }
+    };
+    a.addEventListener("timeupdate", onTime);
+    a.addEventListener("loadedmetadata", () => setDuration(a.duration || 0));
+    a.addEventListener("play", () => setPlaying(true));
+    a.addEventListener("pause", () => setPlaying(false));
+    a.addEventListener("ended", () => { setPlaying(false); window.dispatchEvent(new Event("yh-ended")); });
+    // any video starting playback pauses music so sounds never overlap
+    const onVideo = () => a.pause();
+    window.addEventListener("yh-video-play", onVideo);
+    return () => { a.pause(); window.removeEventListener("yh-video-play", onVideo); };
+  }, []);
+
+  const play = useCallback((item: PlayItem, q?: PlayItem[], start?: number, end?: number) => {
+    const a = audio.current;
+    if (!a) return;
+    if (q) setQueue(q);
+    const same = current?.id === item.id && current.src === item.src;
+    if (!same) {
+      a.src = item.src;
+      setCurrent(item);
+      setTime(0);
+      if (item.kind === "track") apiPost(`/tracks/${item.id}/play`).catch(() => undefined);
+      else apiPost(`/revive/${item.id}/play`).catch(() => undefined);
+    }
+    segRef.current = end ?? null;
+    setSegmentEnd(end ?? null);
+    const go = () => { if (start !== undefined) a.currentTime = start; a.play().catch(() => setPlaying(false)); };
+    if (!same && start !== undefined) a.addEventListener("loadedmetadata", go, { once: true });
+    else go();
+    window.dispatchEvent(new Event("yh-audio-play"));
+  }, [current]);
+
+  const toggle = useCallback(() => {
+    const a = audio.current;
+    if (!a || !current) return;
+    if (a.paused) { a.play().catch(() => undefined); window.dispatchEvent(new Event("yh-audio-play")); } else a.pause();
+  }, [current]);
+
+  const pause = useCallback(() => audio.current?.pause(), []);
+  const seek = useCallback((t: number) => { if (audio.current) audio.current.currentTime = t; }, []);
+  const setVolume = useCallback((v: number) => { setVol(v); if (audio.current) audio.current.volume = v; }, []);
+  const step = useCallback((dir: 1 | -1) => {
+    if (!current || queue.length === 0) return;
+    const i = queue.findIndex((x) => x.id === current.id);
+    const n = queue[(i + dir + queue.length) % queue.length];
+    if (n) play(n);
+  }, [current, queue, play]);
+
+  useEffect(() => {
+    const onEnd = () => step(1);
+    window.addEventListener("yh-ended", onEnd);
+    return () => window.removeEventListener("yh-ended", onEnd);
+  }, [step]);
+
+  return (
+    <Ctx.Provider value={{ current, playing, time, duration, volume, segmentEnd, play, toggle, seek, next: () => step(1), prev: () => step(-1), setVolume, pause }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePlayer(): PlayerCtx {
+  const c = useContext(Ctx);
+  if (!c) throw new Error("usePlayer outside PlayerProvider");
+  return c;
+}

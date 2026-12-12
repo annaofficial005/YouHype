@@ -19,6 +19,20 @@ logger = logging.getLogger(__name__)
 # One entry per collection: every field a route filters, sorts, or dedupes on. Applied by ensure_indexes() at startup.
 INDEXES: dict[str, list[IndexModel]] = {
     "status_checks": [IndexModel([("timestamp", DESCENDING)], name="timestamp_desc")],
+    "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
+    "tracks": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="owner_created"),
+               IndexModel([("published", ASCENDING), ("trend", DESCENDING)], name="pub_trend")],
+    "videos": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("track_id", ASCENDING)], name="track"),
+               IndexModel([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="owner_created"), IndexModel([("batch_id", ASCENDING)], name="batch")],
+    "reactions": [IndexModel([("user_id", ASCENDING), ("target_id", ASCENDING), ("kind", ASCENDING)], name="uniq", unique=True)],
+    "follows": [IndexModel([("user_id", ASCENDING), ("artist_id", ASCENDING)], name="uniq", unique=True)],
+    "events": [IndexModel([("owner_id", ASCENDING), ("day", ASCENDING)], name="owner_day")],
+    "points_ledger": [IndexModel([("user_id", ASCENDING), ("action", ASCENDING), ("ref", ASCENDING)], name="uniq_action")],
+    "contest_votes": [IndexModel([("contest_id", ASCENDING), ("device_id", ASCENDING)], name="contest_device", unique=True),
+                      IndexModel([("contest_id", ASCENDING), ("ip", ASCENDING)], name="contest_ip")],
+    "radio_votes": [IndexModel([("user_id", ASCENDING), ("week", ASCENDING), ("entry_id", ASCENDING)], name="uniq", unique=True)],
+    "notifications": [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created")],
+    "applications": [IndexModel([("campaign_id", ASCENDING), ("creator_id", ASCENDING)], name="uniq", unique=True)],
 }
 
 

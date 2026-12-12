@@ -1,0 +1,241 @@
+{
+  "theme": "dark",
+  "archetype": "ARCHETYPE 5: LUXURY & ELECTRIC AUDIO LAB (Obsidian depth, iridescent neon frequencies, physical hardware warmth)",
+  "brand": {
+    "name": "YouHype",
+    "team": "NextHit (HACKSTAGE / JACKPOT challenge)",
+    "slogan": "Every song deserves a chance to become a hit.",
+    "logo_spec": "Interlocking 'Y' and lightning/waveform sound glyph with dual electric gradient border (#8B5CF6 to #EC4899), sharp tech silhouette with glowing aura."
+  },
+  "typography": {
+    "heading_font": "Sora Variable",
+    "body_font": "Plus Jakarta Sans Variable",
+    "mono_font": "JetBrains Mono Variable",
+    "css_import_primary": "@import \"@fontsource-variable/sora\";",
+    "css_import_body": "@import \"@fontsource-variable/plus-jakarta-sans\";",
+    "css_import_mono": "@import \"@fontsource-variable/jetbrains-mono\";",
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 22,
+      "body": 16,
+      "caption": 14
+    },
+    "typesetting_rules": {
+      "headings": "tracking-tight font-bold font-heading",
+      "labels_overlines": "uppercase tracking-[0.18em] text-xs font-semibold",
+      "body": "leading-relaxed font-sans text-base",
+      "metrics_code": "font-mono font-medium tracking-normal"
+    }
+  },
+  "colors": {
+    "accent": "#EC4899",
+    "on_accent": "#FFFFFF",
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#0B0C10",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "link": "#38BDF8",
+          "error": "#FB7185",
+          "success": "#4ADE80",
+          "warning": "#FBBF24"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#12141D",
+        "on_bg": "#F1F5F9",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "border": "#1E2235",
+          "highlight": "#A855F7"
+        }
+      },
+      {
+        "name": "card_elevated",
+        "kind": "solid",
+        "bg": "#181B28",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#94A3B8"
+      },
+      {
+        "name": "inverse",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0B0C10",
+        "on_bg_muted": "#475569"
+      },
+      {
+        "name": "hero",
+        "kind": "image",
+        "contrast_against": "#08090D",
+        "guarantee": "scrim: linear-gradient(180deg, rgba(11,12,16,0.35) 0%, rgba(11,12,16,0.92) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#CBD5E1",
+        "roles": {
+          "link": "#38BDF8",
+          "error": "#FB7185",
+          "success": "#4ADE80"
+        }
+      },
+      {
+        "name": "section_studio",
+        "kind": "solid",
+        "bg": "#0F111A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "primary_glow": "#A855F7",
+          "accent_freq": "#38BDF8"
+        }
+      },
+      {
+        "name": "section_revive",
+        "kind": "solid",
+        "bg": "#140F0A",
+        "on_bg": "#FFFBEB",
+        "on_bg_muted": "#D97706",
+        "roles": {
+          "gold_foil": "#F59E0B",
+          "vinyl_sheen": "#78350F"
+        }
+      },
+      {
+        "name": "section_creators",
+        "kind": "solid",
+        "bg": "#0D1520",
+        "on_bg": "#F0FDF4",
+        "on_bg_muted": "#6EE7B7",
+        "roles": {
+          "emerald_pulse": "#10B981"
+        }
+      },
+      {
+        "name": "section_nibiru_festivals",
+        "kind": "solid",
+        "bg": "#120A1F",
+        "on_bg": "#FAF5FF",
+        "on_bg_muted": "#D8B4FE",
+        "roles": {
+          "cosmic_amber": "#FB923C",
+          "festival_glow": "#E879F9"
+        }
+      },
+      {
+        "name": "player_bar",
+        "kind": "solid",
+        "bg": "#0E1017",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#94A3B8"
+      }
+    ],
+    "section_identities": {
+      "discover": {"accent": "#8B5CF6", "badge": "bg-purple-500/10 text-purple-300 border-purple-500/20"},
+      "studio": {"accent": "#06B6D4", "badge": "bg-cyan-500/10 text-cyan-300 border-cyan-500/20"},
+      "ugc_video": {"accent": "#EC4899", "badge": "bg-pink-500/10 text-pink-300 border-pink-500/20"},
+      "revive": {"accent": "#F59E0B", "badge": "bg-amber-500/10 text-amber-300 border-amber-500/20"},
+      "creators": {"accent": "#10B981", "badge": "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"},
+      "on_air": {"accent": "#EF4444", "badge": "bg-rose-500/10 text-rose-300 border-rose-500/20"},
+      "festivals": {"accent": "#FB923C", "badge": "bg-orange-500/10 text-orange-300 border-orange-500/20"},
+      "rewards": {"accent": "#EAB308", "badge": "bg-yellow-500/10 text-yellow-300 border-yellow-500/20"},
+      "dashboard": {"accent": "#3B82F6", "badge": "bg-blue-500/10 text-blue-300 border-blue-500/20"}
+    }
+  },
+  "entry_surfaces": {
+    "/": "split hero — brand identity & mission statement left with primary 'Analyze Your Track' CTA, interactive live trending audio waveform visualizer right with top HypeScore track player",
+    "/login": "branded split auth — left ambient cosmic soundstage showcase with role selector preview, right Clerk dark-theme card with role toggle (Listener, Artist, Creator, Partner)",
+    "/register": "branded split register — left creator value stack with live HypePoints counter, right Clerk registration form with multi-role onboarding"
+  },
+  "layouts": {
+    "desktop": "Sidebar navigation (w-64) + main content area (p-8 to p-12) + persistent bottom glass audio player (h-20)",
+    "mobile": "Top compact brand header + vertical scroll feed + persistent mini audio bar + bottom tab navigation (h-16)",
+    "grid_modes": {
+      "discover_tetris": "grid grid-cols-1 md:grid-cols-12 gap-6 with hero spotlight col-span-8 and ranking stack col-span-4",
+      "creators_marketplace": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+      "revive_vinyl_gallery": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6",
+      "dashboard_dense": "grid grid-cols-1 md:grid-cols-4 gap-4"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "bg-[#12141D]/80 backdrop-blur-xl backdrop-saturate-150 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.37)]",
+    "tracing_beam": "relative before:absolute before:-inset-[1px] before:rounded-2xl before:p-[1px] before:bg-gradient-to-r before:from-purple-500 before:via-pink-500 before:to-cyan-500 before:-z-10",
+    "vinyl_effect": "rounded-full aspect-square border-4 border-[#2A231C] bg-[radial-gradient(circle,#1A1410_20%,#0D0B09_70%)] shadow-2xl relative animate-spin-slow",
+    "audio_waveform": "Interactive canvas-rendered or dynamic SVG frequency bars with highlight segment selectors (Top 15s Hook, Intro Build, Climax Drop)",
+    "nibiru_badge": "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-orange-950/40 text-orange-300 border border-orange-500/30 backdrop-blur-md"
+  },
+  "motion": {
+    "library": "motion/react",
+    "rules": [
+      "Stagger children by 0.05s on grid and feed entrances",
+      "Waveform bars animate on audio play state with gentle harmonic height oscillation",
+      "Smooth vertical slide transitions on TikTok-style Discover swipe or click",
+      "Button press scale: whileTap={{ scale: 0.98 }}, hover lift: whileHover={{ y: -2 }}",
+      "Respect prefers-reduced-motion via standard tailwind motion-reduce:transition-none"
+    ]
+  },
+  "accessibility": {
+    "contrast_standard": "APCA & WCAG AA (minimum 4.5:1 for body and labels against all dark obsidian surfaces)",
+    "focus_states": "focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C10]",
+    "aria_roles": "aria-label for all audio play/pause, volume sliders, like/vote buttons, waveform timeline scrubber, and QR code modal openers",
+    "data_testids": "Every button, input, track card, campaign application, and voting action MUST declare role-based kebab-case data-testid"
+  },
+  "media": {
+    "image_urls": {
+      "festivals_nibiru_hero": {
+        "url": "https://images.unsplash.com/photo-1563841930606-67e2bce48b78?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxlbGVjdHJvbmljJTIwbXVzaWMlMjBmZXN0aXZhbCUyMGNvbmNlcnQlMjBzdGFnZSUyMGxpZ2h0cyUyMGNyb3dkfGVufDB8fHx8MTc5NzA2NjYzOHww&ixlib=rb-4.1.0&q=85",
+        "description": "Massive outdoor stadium stage with blue atmospheric beams and energetic crowd - NIBIRU Live Concept",
+        "category": "festivals_hero"
+      },
+      "festivals_laser_spectacle": {
+        "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHw0fHxlbGVjdHJvbmljJTIwbXVzaWMlMjBmZXN0aXZhbCUyMGNvbmNlcnQlMjBzdGFnZSUyMGxpZ2h0cyUyMGNyb3dkfGVufDB8fHx8MTc5NzA2NjYzOHww&ixlib=rb-4.1.0&q=85",
+        "description": "Vibrant colored concert lasers and festival celebration crowd - Live Experience",
+        "category": "festivals_gallery"
+      },
+      "revive_vinyl_amber": {
+        "url": "https://images.unsplash.com/photo-1616714109948-c74fe5029a4d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2OTV8MHwxfHNlYXJjaHwxfHx2aW55bCUyMHJlY29yZCUyMHR1cm50YWJsZSUyMHJldHJvJTIwdmludGFnZSUyMGF1ZGlvfGVufDB8fHx8MTc5NzA2NjYzOHww&ixlib=rb-4.1.0&q=85",
+        "description": "Amber translucent spinning vinyl record on vintage tonearm turntable - 2000s Nostalgia Revive",
+        "category": "revive_retro"
+      },
+      "revive_turntable_classic": {
+        "url": "https://images.unsplash.com/photo-1603048588665-791ca8aea617?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2OTV8MHwxfHNlYXJjaHwyfHx2aW55bCUyMHJlY29yZCUyMHR1cm50YWJsZSUyMHJldHJvJTIwdmludGFnZSUyMGF1ZGlvfGVufDB8fHx8MTc5NzA2NjYzOHww&ixlib=rb-4.1.0&q=85",
+        "description": "Black high-fidelity vinyl record on player tonearm - Dido / Daniel Powter / ATB / Akcent collections",
+        "category": "revive_retro"
+      },
+      "studio_neon_workspace": {
+        "url": "https://images.unsplash.com/photo-1602785157071-103d66e87cfc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwyfHxtdXNpYyUyMHByb2R1Y2VyJTIwcmVjb3JkaW5nJTIwc3R1ZGlvJTIwbmVvbiUyMGhlYWRwaG9uZXN8ZW58MHx8fHwxNzk3MDY2NjM4fDA\u0026ixlib=rb-4.1.0\u0026q=85",
+        "description": "Music producer mastering tracks with studio monitor speakers and cyan geometric lighting",
+        "category": "studio_showcase"
+      },
+      "studio_producer_gear": {
+        "url": "https://images.unsplash.com/photo-1588780383829-2e16c0085c62?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHw0fHxtdXNpYyUyMHByb2R1Y2VyJTIwcmVjb3JkaW5nJTIwc3R1ZGlvJTIwbmVvbiUyMGhlYWRwaG9uZXN8ZW58MHx8fHwxNzk3MDY2NjM4fDA\u0026ixlib=rb-4.1.0\u0026q=85",
+        "description": "Professional acoustic headphones on glowing cyber audio workstation",
+        "category": "studio_gear"
+      }
+    }
+  },
+  "instructions_to_main_agent": [
+    "App is farm-ts template: React 19 + Vite + Tailwind v4 + FastAPI + MongoDB (Motor). Primary CSS entry is frontend/src/index.css.",
+    "Implement the 9 distinct sections with custom navigation tabs: 1) Discover / Vertical Feed, 2) hypeJACK AI Studio, 3) UGC Video Generator, 4) REVIVE 2000s Hits, 5) Creators Hub, 6) ON AIR Radio, 7) Live & Festivals (NIBIRU Concept), 8) Rewards & HypePoints, 9) Artist Analytics Dashboard.",
+    "Persistent Audio Player: Keep audio playback continuous across all tab changes and route navigation; include waveform scrubber, play/pause, volume, highlight jump buttons, and track metadata.",
+    "hypeJACK Studio Audio Analyzer: Support file upload (.mp3/.wav), render rich interactive waveform with 3 ranked highlights (Top 15s Hook, Build-up, Climax), calculate breakdown of Tempo (BPM), Energy (0-100), Danceability, Harmonic Key, and calculate transparent HypeScore (0-100) with detailed explanation.",
+    "UGC Video Generator: 9:16 vertical video preview simulator with customizable length (15s/30s/60s), visual themes (Neon Glitch, Cyberpunk Lyric, Vintage Grain, Festival Rave), animated text overlay, generated caption & hashtags, and real download simulator.",
+    "REVIVE Section: Feature real 2000s throwback anthems (Dido - White Flag, Daniel Powter - Bad Day, ATB - 9PM (Till I Come), Akcent - Kylie) with interactive spinning vinyl player, community nostalgia voting, and 30s preview audio.",
+    "NIBIRU Festivals Experience: Clearly mark all visuals and stages with 'Concept inspired by NIBIRU (Romanian Entertainment Destination)'. Include QR code modal for mobile voting, festival artist registration flow, lineup timetable, and live stage rankings.",
+    "Clerk Dark Theme Auth Flow: Multi-role picker (Listener, Artist, Creator, Partner) with role-specific dashboard perks and permissions.",
+    "Data test attributes: Ensure all CTA buttons, track cards, votes, player controls, and form inputs carry data-testid in kebab-case."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Never use generic flat gray backgrounds; always use tinted obsidian (#0B0C10, #12141D) with subtle borders (#1E2235).",
+    "Avoid AI emojis (🤖🧠💭💡) in UI icons; use Lucide-react icons exclusively.",
+    "Containers with borders must have internal padding (p-6 or p-8) to prevent text collision.",
+    "Never apply transition: all; always specify transition-colors, transition-transform or transition-opacity.",
+    "Ensure 100% of interactive elements have high-contrast focus and hover states.",
+    "All copy must be in English with Romanian festival / entertainment destination context appropriately honored."
+  ]
+}
