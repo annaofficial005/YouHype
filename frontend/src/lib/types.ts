@@ -29,7 +29,7 @@ export interface ReactOut { stats: Stats; state: MyState; points: number }
 export type VideoStyle = "lifestyle" | "dance challenge" | "pov" | "storytelling" | "festival" | "cinematic" | "urban" | "nostalgic" | "trending";
 export type Platform = "TikTok" | "Instagram Reels" | "YouTube Shorts";
 export interface VideoParams {
-  duration: 15 | 30 | 60; style: VideoStyle; audience: string; objective: string; platform: Platform;
+  duration: 10 | 15 | 30 | 60; style: VideoStyle; audience: string; objective: string; platform: Platform;
   visual_source: "ai" | "cover" | "uploaded"; media_ids: string[]; custom_start?: number | null;
 }
 export interface Video {
@@ -51,7 +51,7 @@ export interface Library { liked: Track[]; saved: Track[]; following: Profile[];
 export interface Notification { id: string; title: string; body: string; link: string; read: boolean; created_at: string }
 export interface ReviveSong {
   id: string; artist: string; title: string; year: number; decade: string; country: string; genre: string; album: string;
-  preview_url: string; artwork_url: string; store_url: string; note: string; votes: number; plays: number; rediscovery: number; voted: boolean;
+  preview_url: string; artwork_url: string; store_url: string; youtube_id: string; note: string; votes: number; plays: number; rediscovery: number; voted: boolean;
 }
 export interface Campaign {
   id: string; owner_id: string; owner_name: string; track_id: string; track_title: string; cover_url: string; title: string;
@@ -88,7 +88,7 @@ export interface FestivalEvent {
   id: string; name: string; venue: string; dates: string; status_label: string; description: string; image_url: string; contests: Contest[];
 }
 export interface VoteOut { ok: boolean; message: string; performers: Performer[] }
-export interface Reward { id: string; name: string; category: string; cost: number; stock: number; description: string; status_label: string; image_url: string }
+export interface Reward { id: string; name: string; category: string; cost: number; stock: number; description: string; status_label: string; image_url: string; sponsor: string }
 export interface Ledger { id: string; action: string; label: string; points: number; created_at: string }
 export interface Redemption { id: string; reward_id: string; reward_name: string; code: string; created_at: string }
 export interface RewardsOut { rewards: Reward[]; points: number; ledger: Ledger[]; redemptions: Redemption[]; earn_rules: { action: string; points: number }[] }
@@ -98,3 +98,4 @@ export interface DashboardOut {
   radio_entries: RadioEntry[]; festival_entries: Performer[]; notifications: Notification[]; avg_hypescore: number;
 }
 export interface SearchOut { tracks: Track[]; artists: Profile[]; revive: ReviveSong[]; campaigns: Campaign[] }
+export interface YtPick { id: string; artist: string; title: string; genre: string; youtube_id: string; preview_url: string; artwork_url: string; store_url: string }

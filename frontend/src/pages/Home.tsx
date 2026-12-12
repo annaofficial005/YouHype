@@ -8,6 +8,7 @@ import type { ReviveSong, Track } from "@/lib/types";
 import { NIBIRU, STUDIO_IMG, COVERS } from "@/lib/assets";
 import { Cover, NibiruBadge, Overline, TrackCard } from "@/components/common";
 import { useMe } from "@/lib/hooks";
+import { PlanetOrbit } from "@/components/Immersive";
 import { usePlayer } from "@/lib/player";
 
 const SLIDES = [
@@ -101,6 +102,7 @@ export default function Home() {
           <ArrowRight className="absolute bottom-6 right-6 size-6 transition-transform group-hover:translate-x-1" />
         </Link>
       </section>
+      <PlanetOrbit />
       <Row testid="home-trending" over="Trending now" color="text-pink-400" title="Hot on YouHype" tracks={trending.data} link="/search?q=" />
       {me && recommended.length > 0 && <Row testid="home-recommended" over="For you" color="text-cyan-300" title={`Picked for ${me.display_name}`} tracks={recommended} />}
       <section className="mt-12" data-testid="home-emerging-artists">

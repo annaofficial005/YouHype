@@ -33,3 +33,9 @@ Demo campaigns demo-camp-1..3, 8 demo creator profiles (labelled demo), 6 reward
 - Studio: "Signal analysis · choose your segment" (energy-per-second chart + waveform + slider + highlight shortcuts + preview); VideoParams.custom_start → 3 variants of that segment.
 - "Post" button on finished videos opens a ready-to-post dialog: Web Share of the MP4 file to the TikTok app (phones), Download MP4, Copy caption & hashtags, open the real TikTok upload page (tiktok.com/tiktokstudio/upload) in a new window. No auto-posting (TikTok direct-post API not connected).
 - Code review fixes: atomic reward stock decrement with refund; duplicate-key safe reactions & points.
+
+## Iteration 3
+- UGC: 10s "best moment" duration (default) + 15/30/60; AI visual mode = 2 long AI scenes per batch (no cover), longer beat-synced sequences when ≤2 scenes.
+- YouTube (official embed only, never downloaded): collection yt_picks (36 lesser-known real songs, 3 per genre) at GET /api/yt-picks?genre=; Discover "YouTube picks" mode; REVIVE has 30 songs (10 bigger hits added) with youtube_id + Watch button. Previews: iTunes or Deezer via GET /api/preview/deezer/{id} (302 to fresh official preview). Scripts: seed_extra.py, backfill_previews.py.
+- Rewards: Selly & NIBIRU are confirmed sponsors (user confirmed in writing) — sponsor field on rewards, banner on /rewards.
+- Home: orbiting planet navigation (PlanetOrbit) with dive-in transition. Waveforms tilted 3D. ON AIR call-in = in-app vote earning HypePoints. Sign-in screens: YouHype logo + "Back to home" links.

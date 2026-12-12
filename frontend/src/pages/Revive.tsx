@@ -10,6 +10,7 @@ import { usePlayer, type PlayItem } from "@/lib/player";
 import { useMe } from "@/lib/hooks";
 import { Cover, Empty, Overline, PageHeader } from "@/components/common";
 import { cn } from "@/lib/utils";
+import { YouTubeButton } from "@/components/Immersive";
 
 const toItem = (r: ReviveSong): PlayItem => ({ id: r.id, title: r.title, artist: `${r.artist} · ${r.year}`, cover: r.artwork_url, src: r.preview_url, kind: "revive", link: "/revive" });
 
@@ -49,7 +50,8 @@ function Vinyl({ r, i, queue }: { r: ReviveSong; i: number; queue: ReviveSong[] 
           className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors", r.voted ? "border-amber-300 bg-amber-300 text-black" : "border-amber-300/30 text-amber-200 hover:bg-amber-300/10")}>
           <ThumbsUp className="size-3.5" /> Revive · {r.votes}
         </button>
-        {r.store_url && <a href={r.store_url} target="_blank" rel="noreferrer" data-testid={`revive-store-${r.id}`} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white">Apple Music <ExternalLink className="size-3" /></a>}
+        <YouTubeButton id={r.youtube_id} title={`${r.artist} — ${r.title} (${r.year})`} />
+        {r.store_url && <a href={r.store_url} target="_blank" rel="noreferrer" data-testid={`revive-store-${r.id}`} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white">Full song <ExternalLink className="size-3" /></a>}
         <span className="ml-auto font-mono text-[10px] text-slate-500">{r.plays} plays</span>
       </div>
     </motion.div>
@@ -81,7 +83,7 @@ export default function Revive() {
     <div className="relative">
       <div className="pointer-events-none absolute -top-10 right-0 size-96 rounded-full bg-orange-500/10 blur-3xl" />
       <PageHeader over="REVIVE · bring back forgotten hits" color="text-amber-300" title={<>The hits that <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-pink-500 bg-clip-text text-transparent">deserve a second life</span></>}
-        sub="Real songs, real artists, original release years. Initial rediscovery candidates — not claims they're forgotten. Audio is the official 30-second preview from Apple iTunes."
+        sub="Real songs, real artists, original release years. Initial rediscovery candidates — not claims they're forgotten. Audio is the official 30-second preview from Apple iTunes or Deezer; tap Watch for the official YouTube video."
         right={<Link to="/studio" data-testid="revive-submit-catalog" className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-5 py-2.5 text-sm font-semibold text-black"><Upload className="size-4" /> Submit a catalog song</Link>} />
       <section className="mb-10" data-testid="revive-playlists">
         <Overline color="text-amber-300">Nostalgia playlists</Overline>

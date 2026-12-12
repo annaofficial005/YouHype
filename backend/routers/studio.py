@@ -139,7 +139,7 @@ async def _run_batch(batch_id: str, track: dict, params: dict, regenerate_ids: l
                 if ok:
                     images.append(str(file_path("images", name)))
         cover = await _local_image(track.get("cover_url", ""))
-        if cover:
+        if cover and (params["visual_source"] != "ai" or not images):  # AI mode: two long AI scenes per video
             images.append(cover)
         audio_path = local_from_url(track["audio_url"])
         if not audio_path:

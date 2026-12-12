@@ -33,7 +33,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
         <img src={NIBIRU.crowd} alt="Festival crowd concept" className="animate-kenburns absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10] via-[#0B0C10]/50 to-transparent" />
         <div className="absolute bottom-10 left-10 right-10 space-y-4">
-          <Logo size={44} />
+          <Link to="/" data-testid="auth-panel-logo-home-link" className="inline-block transition-transform hover:scale-105"><Logo size={44} /></Link>
           <h2 className="font-heading text-4xl font-bold tracking-tight">Every song deserves a chance to become a hit.</h2>
           <p className="text-slate-300">Listeners discover. Artists analyze and generate UGC. Creators get paid campaigns. Partners find the next hit.</p>
           <NibiruBadge />
@@ -41,7 +41,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
       </div>
       <div className="flex flex-col items-center justify-center gap-6 p-4">
         <div className="flex w-full max-w-sm items-center justify-between">
-          <Link to="/" data-testid="auth-logo-home-link" className="lg:invisible"><Logo size={36} /></Link>
+          <Link to="/" data-testid="auth-logo-home-link" className="transition-transform hover:scale-105"><Logo size={36} /></Link>
           <Link to="/" data-testid="auth-back-home-button" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/20"><HomeIcon className="size-4" /> Back to home</Link>
         </div>
         {children}

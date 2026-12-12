@@ -28,6 +28,11 @@ export default function Rewards() {
       <PageHeader over="Rewards & partnerships" color="text-amber-300" title={<>Earn <span className="text-amber-300">HypePoints</span> for real discovery</>}
         sub="Points come from genuine activity and are capped daily. Votes earn the same points whoever you vote for — we never reward manipulated voting or fake engagement."
         right={<div className="rounded-3xl border border-amber-300/30 bg-amber-300/10 px-6 py-4 text-center" data-testid="rewards-balance"><p className="font-mono text-4xl font-bold text-amber-200">{isSignedIn ? d?.points ?? 0 : "—"}</p><p className="text-xs text-amber-100/70">{isSignedIn ? "your HypePoints" : <Link to="/sign-in" className="underline">sign in to earn</Link>}</p></div>} />
+      <div className="mb-8 flex flex-wrap items-center gap-3 rounded-3xl border border-amber-300/20 bg-gradient-to-r from-amber-400/10 via-orange-500/10 to-pink-500/10 p-5" data-testid="rewards-sponsors">
+        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Official rewards sponsors</span>
+        {["Selly", "NIBIRU"].map((n) => <span key={n} className="rounded-full border border-white/20 bg-black/40 px-4 py-1.5 font-heading text-lg font-extrabold" data-testid={`sponsor-${n.toLowerCase()}`}>{n}</span>)}
+        <span className="text-sm text-slate-300">offer real products, vouchers and festival experiences you can unlock with HypePoints.</span>
+      </div>
       <div className="grid gap-8 lg:grid-cols-3">
         <section className="lg:col-span-2" data-testid="rewards-marketplace">
           <h2 className="mb-4 font-heading text-xl font-semibold">Rewards marketplace</h2>

@@ -101,7 +101,8 @@ def render_video(*, audio_path: str, start: float, duration: int, beats: list, i
     rel_beats = [b - start for b in beats if start <= b < start + dur]
     if len(rel_beats) < 4:
         rel_beats = list(np.arange(0, dur, 0.5))
-    cuts = [0.0] + rel_beats[st["beats_per_cut"]::st["beats_per_cut"]]
+    bpc = st["beats_per_cut"] if len(images or []) > 2 else max(8, st["beats_per_cut"] * 2)  # few scenes -> longer sequences
+    cuts = [0.0] + rel_beats[bpc::bpc]
     cuts = [c for c in cuts if c < dur - 0.4]
 
     # backgrounds

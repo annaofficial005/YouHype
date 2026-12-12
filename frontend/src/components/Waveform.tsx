@@ -15,8 +15,8 @@ export function Waveform({ peaks, duration, highlights = [], sections = [], prog
   }, [peaks]);
   const pct = (t: number) => `${(t / duration) * 100}%`;
   return (
-    <div className="select-none" data-testid={testid}>
-      <div className="relative w-full cursor-pointer" style={{ height }} role="slider" aria-label="Waveform timeline" aria-valuemin={0} aria-valuemax={duration} aria-valuenow={progress}
+    <div className="select-none [perspective:900px]" data-testid={testid}>
+      <div className="relative w-full cursor-pointer transition-transform duration-700 [transform-style:preserve-3d] hover:[transform:rotateX(0deg)]" style={{ height, transform: "rotateX(28deg)", filter: "drop-shadow(0 18px 18px rgba(34,211,238,0.18))" }} role="slider" aria-label="Waveform timeline" aria-valuemin={0} aria-valuemax={duration} aria-valuenow={progress}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSeek?.(((e.clientX - r.left) / r.width) * duration); }}>
         {highlights.map((h) => (
           <div key={h.rank} className="absolute inset-y-0 rounded-md" style={{ left: pct(h.start), width: pct(h.end - h.start), background: `${HL_COLORS[h.rank - 1]}22`, borderLeft: `2px solid ${HL_COLORS[h.rank - 1]}` }}>
@@ -28,7 +28,9 @@ export function Waveform({ peaks, duration, highlights = [], sections = [], prog
             const t = (i / bars.length) * duration;
             const hl = highlights.find((h) => t >= h.start && t < h.end);
             return (
-              <div key={i} className="flex-1 rounded-full transition-colors" style={{
+              <div key={i} className="flex-1 rounded-full transition-[background-color,transform] duration-300" style={{
+                transform: Math.abs(t - progress) < duration / 60 ? "translateZ(30px) scaleY(1.25)" : "translateZ(0)",
+                boxShadow: hl ? `0 0 8px ${HL_COLORS[hl.rank - 1]}66` : undefined,
                 height: `${Math.max(6, v * 100)}%`,
                 background: t <= progress ? (hl ? HL_COLORS[hl.rank - 1] : "#F8FAFC") : hl ? `${HL_COLORS[hl.rank - 1]}AA` : "#334155",
               }} />

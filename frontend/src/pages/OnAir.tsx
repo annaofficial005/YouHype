@@ -71,6 +71,11 @@ export default function OnAir() {
             ))}</div>
             <p className="mt-3 text-[11px] text-slate-500">“Proposed” means no agreement is signed. No radio station is currently integrated.</p>
           </div>
+          <div className="rounded-3xl border border-sky-400/30 bg-gradient-to-br from-sky-500/15 to-pink-500/10 p-5" data-testid="radio-callin">
+            <Overline color="text-sky-300">Call-in contest · in-app</Overline>
+            <p className="mt-2 text-sm text-slate-200">“Call in” = vote in the app. Every weekly vote earns <b>+2 HypePoints</b> (once per entry) that you spend in Rewards on Selly & NIBIRU prizes. 3 calls per week.</p>
+            <p className="mt-2 font-mono text-xs text-sky-200">{isSignedIn ? `${d?.my_votes_left ?? 0} calls left this week` : "Sign in to call in"}</p>
+          </div>
           <div className="rounded-3xl border border-white/5 bg-[#12141D] p-5"><Overline color="text-pink-300">Proposed live radio challenges</Overline>
             {CHALLENGES.map((c) => <div key={c.t} className="mt-3 flex gap-3"><Mic className="mt-0.5 size-4 shrink-0 text-pink-300" /><div><p className="text-sm font-semibold">{c.t}</p><p className="text-xs text-slate-400">{c.d}</p></div></div>)}
           </div>

@@ -8,12 +8,13 @@ from datetime import date, timedelta
 
 import qrcode
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
+import httpx
 
 from lib.core import award, client_ip, current_member, log_event, notify, now, optional_member, require_roles
 from lib.dates import today_iso
 from lib.db import db
-from models.schemas import (Application, ApplicationIn, ApplicationStatusIn, Campaign, CampaignDetail, CampaignIn, Contest,
+from models.schemas import (YtPick, Application, ApplicationIn, ApplicationStatusIn, Campaign, CampaignDetail, CampaignIn, Contest,
                             CreatorProfile, DashboardOut, DayPoint, EntryIn, FestivalEvent, InquiryIn, Ledger, Notification,
                             Performer, RadioEntry, RadioOut, RadioPartner, Redemption, RegisterIn, Reward, RewardsOut,
                             ReviveSong, Stats, SubmitIn, VoteIn, VoteOut)
@@ -60,6 +61,22 @@ async def revive_play(sid: str):
     if not r.matched_count:
         raise HTTPException(404, "Song not found")
     return {"ok": True}
+
+
+@router.get("/preview/deezer/{deezer_id}")
+async def deezer_preview(deezer_id: int):
+    """Official Deezer 30s preview. Deezer preview links expire, so resolve a fresh one and redirect."""
+    async with httpx.AsyncClient(timeout=10) as c:
+        d = (await c.get(f"https://api.deezer.com/track/{deezer_id}")).json()
+    if not d.get("preview"):
+        raise HTTPException(404, "Preview not available")
+    return RedirectResponse(d["preview"], status_code=302)
+
+
+@router.get("/yt-picks", response_model=list[YtPick])
+async def yt_picks(genre: str = ""):
+    """Lesser-known real songs: official YouTube embed + official iTunes 30s preview (no audio is downloaded from YouTube)."""
+    return [YtPick(**d) for d in await db.yt_picks.find({"genre": genre} if genre else {}, {"_id": 0}).to_list(300)]
 
 
 # ---------------- CREATORS HUB ----------------

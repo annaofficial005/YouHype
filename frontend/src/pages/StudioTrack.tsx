@@ -76,7 +76,7 @@ function SignalPicker({ track, duration, pick, setPick }: { track: Track; durati
 
 function Generator({ track, busy }: { track: Track; busy: boolean }) {
   const qc = useQueryClient();
-  const [p, setP] = useState<VideoParams>({ duration: 15, style: "trending", audience: "Gen Z music fans", objective: "Song awareness", platform: "TikTok", visual_source: "cover", media_ids: [] });
+  const [p, setP] = useState<VideoParams>({ duration: 10, style: "trending", audience: "Gen Z music fans", objective: "Song awareness", platform: "TikTok", visual_source: "cover", media_ids: [] });
   const [media, setMedia] = useState<MediaOut[]>([]);
   const upload = useMutation({
     mutationFn: (f: File) => { const fd = new FormData(); fd.append("file", f); return apiUpload<MediaOut>("/studio/media", fd); },
@@ -95,7 +95,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
         <p className="text-sm text-slate-400">One video per ranked highlight — or 3 creative variants of the segment you pick — rendered server-side with FFmpeg as real 9:16 MP4s with synced audio.</p></div>
       <SignalPicker track={track} duration={p.duration} pick={pick} setPick={setPick} />
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Duration</p>
-        <div className="flex gap-2">{([15, 30, 60] as const).map((d) => <Chip key={d} on={p.duration === d} onClick={() => setP({ ...p, duration: d })} testid={`gen-duration-${d}`}>{d}s</Chip>)}</div></div>
+        <div className="flex gap-2">{([10, 15, 30, 60] as const).map((d) => <Chip key={d} on={p.duration === d} onClick={() => setP({ ...p, duration: d })} testid={`gen-duration-${d}`}>{d === 10 ? "10s · best moment" : `${d}s`}</Chip>)}</div></div>
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Content style</p>
         <div className="flex flex-wrap gap-2">{STYLES.map((s) => <Chip key={s} on={p.style === s} onClick={() => setP({ ...p, style: s })} testid={`gen-style-${s.replace(" ", "-")}`}>{s}</Chip>)}</div></div>
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Platform</p>
@@ -109,7 +109,7 @@ function Generator({ track, busy }: { track: Track; busy: boolean }) {
       <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-slate-500">Visuals</p>
         <div className="flex flex-wrap gap-2">
           <Chip on={p.visual_source === "cover"} onClick={() => setP({ ...p, visual_source: "cover" })} testid="gen-visual-cover">Cover art + motion graphics</Chip>
-          <Chip on={p.visual_source === "ai"} onClick={() => setP({ ...p, visual_source: "ai" })} testid="gen-visual-ai">AI-generated creator scenes</Chip>
+          <Chip on={p.visual_source === "ai"} onClick={() => setP({ ...p, visual_source: "ai" })} testid="gen-visual-ai">AI creator scenes · 2 long sequences</Chip>
           <Chip on={p.visual_source === "uploaded"} onClick={() => setP({ ...p, visual_source: "uploaded" })} testid="gen-visual-uploaded">My uploaded photos</Chip>
         </div>
         {p.visual_source === "ai" && <p className="text-xs text-slate-400">Generates 2 vertical scene images with AI (adds ~30s). Falls back to cover art if image generation fails.</p>}

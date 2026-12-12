@@ -5,7 +5,8 @@ import { motion } from "motion/react";
 import { Pause, Play, UserPlus, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, errMsg } from "@/lib/api";
-import type { FeedItem, MyState } from "@/lib/types";
+import type { FeedItem, MyState, YtPick } from "@/lib/types";
+import { PickCard } from "@/components/Immersive";
 import { usePlayer } from "@/lib/player";
 import { toPlay, useMe } from "@/lib/hooks";
 import { Cover, Empty, TrackActions } from "@/components/common";
@@ -87,6 +88,8 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
 
 export default function Discover() {
   const [genre, setGenre] = useState("");
+  const [mode, setMode] = useState<"feed" | "youtube">("feed");
+  const picks = useQuery({ queryKey: ["yt-picks", genre], queryFn: () => apiGet<YtPick[]>(`/yt-picks?genre=${encodeURIComponent(genre)}`), enabled: mode === "youtube" });
   const genres = useQuery({ queryKey: ["genres"], queryFn: () => apiGet<string[]>("/genres") });
   const feed = useQuery({ queryKey: ["feed", genre], queryFn: () => apiGet<FeedItem[]>(`/feed?genre=${encodeURIComponent(genre)}`) });
   const [active, setActive] = useState(0);
@@ -113,6 +116,13 @@ export default function Discover() {
   return (
     <div className="relative">
     <div className="no-scrollbar absolute inset-x-0 top-0 z-20 flex gap-2 overflow-x-auto bg-gradient-to-b from-black/70 to-transparent px-4 py-3" data-testid="discover-genre-bar">
+      {(["feed", "youtube"] as const).map((m) => (
+        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => setMode(m)} data-testid={`discover-mode-${m}`}
+          className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors", mode === m ? (m === "youtube" ? "bg-red-600 text-white" : "bg-cyan-400 text-black") : "bg-white/10 text-slate-300")}>
+          {m === "feed" ? "hypeJACK feed" : "YouTube picks"}
+        </motion.button>
+      ))}
+      <span className="w-px shrink-0 bg-white/20" />
       {["", ...(genres.data ?? [])].map((g) => (
         <motion.button key={g || "all"} whileTap={{ scale: 0.9 }} onClick={() => setGenre(g)} data-testid={`discover-genre-${g || "all"}`}
           className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold backdrop-blur transition-colors", genre === g ? "border-pink-400 bg-pink-500 text-white" : "border-white/20 bg-black/40 text-slate-200 hover:bg-white/10")}>
@@ -120,7 +130,14 @@ export default function Discover() {
         </motion.button>
       ))}
     </div>
-    <div ref={box} data-testid="discover-feed" className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
+    {mode === "youtube" && (
+      <div className="px-4 pb-10 pt-20 md:px-8" data-testid="discover-youtube-picks">
+        <p className="mb-4 text-sm text-slate-400">Lesser-known real songs: official YouTube video + official 30s preview. Tap Watch to open the YouTube player.</p>
+        {picks.data?.length === 0 && <Empty title="No picks for this genre" body="Try another genre." />}
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">{(picks.data ?? []).map((p) => <PickCard key={p.id} p={p} queue={picks.data ?? []} />)}</div>
+      </div>
+    )}
+    <div ref={box} data-testid="discover-feed" hidden={mode === "youtube"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
       {feed.isLoading && <div className="grid h-full place-items-center text-slate-400">Loading feed…</div>}
       {(feed.data ?? []).length === 0 && !feed.isLoading && <div className="p-6 pt-20"><Empty title={genre ? `No ${genre} tracks yet` : "Nothing in the feed yet"} body="Publish a hypeJACK video from the Studio to appear here." /></div>}
       {(feed.data ?? []).map((it, i) => (

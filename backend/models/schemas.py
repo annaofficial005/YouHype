@@ -128,7 +128,7 @@ class ReactOut(BaseModel):
 
 
 class VideoParams(BaseModel):
-    duration: Literal[15, 30, 60] = 15
+    duration: Literal[10, 15, 30, 60] = 10
     style: Literal["lifestyle", "dance challenge", "pov", "storytelling", "festival", "cinematic", "urban", "nostalgic", "trending"] = "trending"
     audience: str = Field("Gen Z music fans", max_length=80)
     objective: str = Field("Song awareness", max_length=80)
@@ -250,6 +250,7 @@ class ReviveSong(BaseModel):
     preview_url: str = ""
     artwork_url: str = ""
     store_url: str = ""
+    youtube_id: str = ""
     note: str = ""
     votes: int = 0
     plays: int = 0
@@ -434,6 +435,18 @@ class Reward(BaseModel):
     description: str
     status_label: str
     image_url: str
+    sponsor: str = ""
+
+
+class YtPick(BaseModel):
+    id: str
+    artist: str
+    title: str
+    genre: str
+    youtube_id: str = ""
+    preview_url: str = ""
+    artwork_url: str = ""
+    store_url: str = ""
 
 
 class Ledger(BaseModel):
