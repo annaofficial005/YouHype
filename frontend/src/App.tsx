@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link, Routes, Route } from "react-router-dom";
 import { Home as HomeIcon } from "lucide-react";
 import { SignIn, SignUp } from "@clerk/react";
@@ -5,25 +6,26 @@ import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
 import { PlayerProvider } from "@/lib/player";
 import { Toaster } from "@/components/ui/sonner";
 import Layout from "@/components/Layout";
+import { GlobeBackdrop } from "@/components/Immersive";
 import { Logo, NibiruBadge } from "@/components/common";
 import Home from "@/pages/Home";
-import Discover from "@/pages/Discover";
-import SearchPage from "@/pages/Search";
-import TrackPage from "@/pages/TrackPage";
-import ArtistPage from "@/pages/Artist";
-import LibraryPage from "@/pages/Library";
-import SettingsPage from "@/pages/Settings";
-import Studio from "@/pages/Studio";
-import StudioTrack from "@/pages/StudioTrack";
-import Revive from "@/pages/Revive";
-import Creators from "@/pages/Creators";
-import CampaignPage from "@/pages/CampaignPage";
-import OnAir from "@/pages/OnAir";
-import Live from "@/pages/Live";
-import VotePage from "@/pages/Vote";
-import Rewards from "@/pages/Rewards";
-import Dashboard from "@/pages/Dashboard";
-import NotFound from "@/pages/NotFound";
+const Discover = lazy(() => import("@/pages/Discover"));
+const SearchPage = lazy(() => import("@/pages/Search"));
+const TrackPage = lazy(() => import("@/pages/TrackPage"));
+const ArtistPage = lazy(() => import("@/pages/Artist"));
+const LibraryPage = lazy(() => import("@/pages/Library"));
+const SettingsPage = lazy(() => import("@/pages/Settings"));
+const Studio = lazy(() => import("@/pages/Studio"));
+const StudioTrack = lazy(() => import("@/pages/StudioTrack"));
+const Revive = lazy(() => import("@/pages/Revive"));
+const Creators = lazy(() => import("@/pages/Creators"));
+const CampaignPage = lazy(() => import("@/pages/CampaignPage"));
+const OnAir = lazy(() => import("@/pages/OnAir"));
+const Live = lazy(() => import("@/pages/Live"));
+const VotePage = lazy(() => import("@/pages/Vote"));
+const Rewards = lazy(() => import("@/pages/Rewards"));
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 import { NIBIRU } from "@/lib/assets";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
@@ -39,12 +41,13 @@ function AuthShell({ children }: { children: React.ReactNode }) {
           <NibiruBadge />
         </div>
       </div>
-      <div className="flex flex-col items-center justify-center gap-6 p-4">
-        <div className="flex w-full max-w-sm items-center justify-between">
+      <div className="relative flex flex-col items-center justify-center gap-6 overflow-hidden p-4">
+        <GlobeBackdrop />
+        <div className="relative z-10 flex w-full max-w-sm items-center justify-between">
           <Link to="/" data-testid="auth-logo-home-link" className="transition-transform hover:scale-105"><Logo size={36} /></Link>
           <Link to="/" data-testid="auth-back-home-button" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/20"><HomeIcon className="size-4" /> Back to home</Link>
         </div>
-        {children}
+        <div className="relative z-10">{children}</div>
       </div>
     </div>
   );
@@ -54,6 +57,7 @@ export default function App() {
   return (
     <ClerkAuthProvider>
       <PlayerProvider>
+        <Suspense fallback={<div className="grid min-h-dvh place-items-center text-slate-400" data-testid="route-loading">Loading…</div>}>
         <Routes>
           <Route path="/sign-in/*" element={<AuthShell><SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp /></AuthShell>} />
           <Route path="/sign-up/*" element={<AuthShell><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></AuthShell>} />
@@ -78,6 +82,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+        </Suspense>
         <Toaster richColors position="bottom-right" />
       </PlayerProvider>
     </ClerkAuthProvider>

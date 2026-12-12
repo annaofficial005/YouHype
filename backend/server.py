@@ -27,6 +27,8 @@ async def auto_seed():
             await seed_extra.main()
             import backfill_previews
             await backfill_previews.main()
+            import yt_views
+            await yt_views.main()
     except Exception:  # never block the API on seeding
         logging.getLogger("seed").exception("auto seed failed")
 

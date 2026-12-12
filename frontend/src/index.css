@@ -140,6 +140,11 @@
 .animate-spin-slow { animation: spin-slow 9s linear infinite; }
 .animate-eq { animation: eq 0.9s ease-in-out infinite; transform-origin: bottom; }
 .animate-kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
+@keyframes globe-spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { 0%,100% { opacity: .05; } 50% { opacity: .45; } }
+.animate-globe-spin { animation: globe-spin 120s linear infinite; will-change: transform; filter: drop-shadow(0 0 30px rgba(255,255,255,.15)); }
+.animate-twinkle { animation: twinkle 3.2s ease-in-out infinite, globe-spin 200s linear infinite; }
+.animate-twinkle-2 { animation: twinkle 4.7s ease-in-out 1.3s infinite, globe-spin 260s linear infinite reverse; }
 .animate-float-up { animation: float-up .5s ease-out both; }
 .text-gradient { background: linear-gradient(90deg,#EC4899,#FB923C 45%,#22D3EE); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .glass { background: rgba(18,20,29,.72); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); border: 1px solid rgba(255,255,255,.08); }
@@ -147,4 +152,4 @@
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 .pt-safe { padding-top: env(safe-area-inset-top); }
 html, body { overflow-x: hidden; }
-@media (prefers-reduced-motion: reduce) { .animate-kenburns, .animate-spin-slow, .animate-eq { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .animate-kenburns, .animate-spin-slow, .animate-eq, .animate-globe-spin, .animate-twinkle, .animate-twinkle-2 { animation: none; } }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Play, Youtube } from "lucide-react";
+import { ExternalLink, Play, Youtube } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePlayer } from "@/lib/player";
 import type { YtPick } from "@/lib/types";
@@ -90,3 +90,41 @@ export function PlanetOrbit() {
     </section>
   );
 }
+
+const fmtViews = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`);
+
+/** TikTok-style vertical feed of real songs by lesser-known artists, played only through the official YouTube player. */
+export function YtFeedSlide({ p, active }: { p: YtPick; active: boolean }) {
+  return (
+    <section className="relative flex h-[calc(100dvh-4rem-4.25rem)] snap-start items-center justify-center overflow-hidden bg-black lg:h-[calc(100dvh-4rem)]" data-testid={`yt-feed-slide-${p.id}`}>
+      <img src={`https://i.ytimg.com/vi/${p.youtube_id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 size-full scale-125 object-cover opacity-40 blur-2xl" />
+      <div className="relative aspect-[9/16] h-[86%] max-w-full overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-pink-500/10">
+        {active ? (
+          <iframe className="absolute left-1/2 top-0 h-full w-[316%] -translate-x-1/2" src={`https://www.youtube.com/embed/${p.youtube_id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${p.youtube_id}`}
+            title={`${p.artist} — ${p.title}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen data-testid="yt-feed-iframe" />
+        ) : (
+          <img src={`https://i.ytimg.com/vi/${p.youtube_id}/hqdefault.jpg`} alt={p.title} loading="lazy" className="size-full object-cover" />
+        )}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-5 pb-8">
+        <span className="rounded-full bg-red-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider">{p.genre} · {fmtViews(p.views)} views</span>
+        <h3 className="mt-2 font-heading text-2xl font-bold" data-testid="yt-feed-title">{p.title}</h3>
+        <p className="text-slate-300" data-testid="yt-feed-artist">{p.artist}</p>
+        <a href={`https://www.youtube.com/watch?v=${p.youtube_id}`} target="_blank" rel="noreferrer" className="pointer-events-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-white/20" data-testid={`yt-feed-open-${p.id}`}>
+          <Youtube className="size-4 text-red-500" /> Open on YouTube <ExternalLink className="size-3" /></a>
+      </div>
+    </section>
+  );
+}
+
+/** Rotating, twinkling globe (user-supplied artwork) behind the whole interface. */
+export function GlobeBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" data-testid="globe-backdrop">
+      <img src={GLOBE_URL} alt="" decoding="async" className="animate-globe-spin absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.22] mix-blend-screen" />
+      <div className="animate-twinkle absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.9)_1px,transparent_1.5px)] bg-[length:46px_46px] opacity-30 mix-blend-screen [mask-image:radial-gradient(circle,black_55%,transparent_70%)]" />
+      <div className="animate-twinkle-2 absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,170,255,0.9)_1px,transparent_1.6px)] bg-[length:73px_73px] bg-[position:20px_31px] opacity-30 mix-blend-screen [mask-image:radial-gradient(circle,black_55%,transparent_70%)]" />
+    </div>
+  );
+}
+const GLOBE_URL = "https://customer-assets-m6fa6gv7.emergentagent.net/job_hypejack--5bx8wvko/artifacts/82af10270bbd17c3_planet-logos-black.png";

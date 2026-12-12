@@ -6,7 +6,7 @@ import { Pause, Play, UserPlus, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, errMsg } from "@/lib/api";
 import type { FeedItem, MyState, YtPick } from "@/lib/types";
-import { PickCard } from "@/components/Immersive";
+import { PickCard , YtFeedSlide } from "@/components/Immersive";
 import { usePlayer } from "@/lib/player";
 import { toPlay, useMe } from "@/lib/hooks";
 import { Cover, Empty, TrackActions } from "@/components/common";
@@ -88,10 +88,20 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
 
 export default function Discover() {
   const [genre, setGenre] = useState("");
-  const [mode, setMode] = useState<"feed" | "youtube">("feed");
-  const picks = useQuery({ queryKey: ["yt-picks", genre], queryFn: () => apiGet<YtPick[]>(`/yt-picks?genre=${encodeURIComponent(genre)}`), enabled: mode === "youtube" });
+  const [mode, setMode] = useState<"foryou" | "feed" | "youtube">("foryou");
+  const picks = useQuery({ queryKey: ["yt-picks", genre], queryFn: () => apiGet<YtPick[]>(`/yt-picks?genre=${encodeURIComponent(genre)}`), enabled: mode !== "feed" });
+  const [ytActive, setYtActive] = useState(0);
+  const ytBox = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = ytBox.current;
+    if (!el || mode !== "foryou") return;
+    const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setYtActive(Number((e.target as HTMLElement).dataset.yidx)); }), { root: el, threshold: 0.6 });
+    el.querySelectorAll("[data-yidx]").forEach((n) => obs.observe(n));
+    return () => obs.disconnect();
+  }, [picks.data, mode]);
+  useEffect(() => { setYtActive(0); ytBox.current?.scrollTo({ top: 0 }); }, [genre]);
   const genres = useQuery({ queryKey: ["genres"], queryFn: () => apiGet<string[]>("/genres") });
-  const feed = useQuery({ queryKey: ["feed", genre], queryFn: () => apiGet<FeedItem[]>(`/feed?genre=${encodeURIComponent(genre)}`) });
+  const feed = useQuery({ queryKey: ["feed", genre], queryFn: () => apiGet<FeedItem[]>(`/feed?genre=${encodeURIComponent(genre)}`), enabled: mode === "feed" });
   const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(() => !getPrefs().feedSound);
   useEffect(() => { setActive(0); box.current?.scrollTo({ top: 0 }); }, [genre]);
@@ -105,28 +115,29 @@ export default function Discover() {
   }, [feed.data]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!box.current || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      const target = ytBox.current && !ytBox.current.hidden ? ytBox.current : box.current;
+      if (!target || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
       e.preventDefault();
-      box.current.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * box.current.clientHeight, behavior: "smooth" });
+      target.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * target.clientHeight, behavior: "smooth" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  if (feed.isError) return <div className="p-6"><Empty title="Feed unavailable" body="We couldn't load the feed. Check your connection and refresh." /></div>;
+  if (mode === "feed" && feed.isError) return <div className="p-6"><Empty title="Feed unavailable" body="We couldn't load the feed. Check your connection and refresh." /></div>;
   return (
     <div className="relative">
     <div className="no-scrollbar absolute inset-x-0 top-0 z-20 flex gap-2 overflow-x-auto bg-gradient-to-b from-black/70 to-transparent px-4 py-3" data-testid="discover-genre-bar">
-      {(["feed", "youtube"] as const).map((m) => (
-        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => { if (m === "youtube") box.current?.querySelectorAll("video").forEach((v) => v.pause()); setMode(m); }} data-testid={`discover-mode-${m}`}
-          className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors", mode === m ? (m === "youtube" ? "bg-red-600 text-white" : "bg-cyan-400 text-black") : "bg-white/10 text-slate-300")}>
-          {m === "feed" ? "hypeJACK feed" : "YouTube picks"}
+      {(["foryou", "youtube", "feed"] as const).map((m) => (
+        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => { if (m !== "feed") box.current?.querySelectorAll("video").forEach((v) => v.pause()); setMode(m); }} data-testid={`discover-mode-${m}`}
+          className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors", mode === m ? (m === "feed" ? "bg-cyan-400 text-black" : "bg-red-600 text-white") : "bg-white/10 text-slate-300")}>
+          {m === "feed" ? "hypeJACK feed" : m === "foryou" ? "For you" : "Grid"}
         </motion.button>
       ))}
       <span className="w-px shrink-0 bg-white/20" />
       {["", ...(genres.data ?? [])].map((g) => (
         <motion.button key={g || "all"} whileTap={{ scale: 0.9 }} onClick={() => setGenre(g)} data-testid={`discover-genre-${g || "all"}`}
           className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold backdrop-blur transition-colors", genre === g ? "border-pink-400 bg-pink-500 text-white" : "border-white/20 bg-black/40 text-slate-200 hover:bg-white/10")}>
-          {g || "For you"}
+          {g || "All genres"}
         </motion.button>
       ))}
     </div>
@@ -137,7 +148,13 @@ export default function Discover() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">{(picks.data ?? []).map((p) => <PickCard key={p.id} p={p} queue={picks.data ?? []} />)}</div>
       </div>
     )}
-    <div ref={box} data-testid="discover-feed" hidden={mode === "youtube"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
+    <div ref={ytBox} data-testid="discover-foryou-feed" hidden={mode !== "foryou"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
+      {picks.isLoading && <div className="grid h-full place-items-center text-slate-400">Loading…</div>}
+      {mode === "foryou" && (picks.data ?? []).map((p, i) => (
+        <div key={p.id} data-yidx={i}><YtFeedSlide p={p} active={i === ytActive} /></div>
+      ))}
+    </div>
+    <div ref={box} data-testid="discover-feed" hidden={mode !== "feed"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
       {feed.isLoading && <div className="grid h-full place-items-center text-slate-400">Loading feed…</div>}
       {(feed.data ?? []).length === 0 && !feed.isLoading && <div className="p-6 pt-20"><Empty title={genre ? `No ${genre} tracks yet` : "Nothing in the feed yet"} body="Publish a hypeJACK video from the Studio to appear here." /></div>}
       {(feed.data ?? []).map((it, i) => (

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { GlobeBackdrop } from "@/components/Immersive";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
@@ -220,18 +221,19 @@ export default function Layout() {
   }, []);
   const immersive = loc.pathname === "/discover";
   return (
-    <div className="min-h-dvh bg-[#0B0C10] text-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/5 bg-[#0E1016] p-4 lg:flex" data-testid="desktop-sidebar">
+    <div className="relative min-h-dvh bg-[#0B0C10] text-slate-50">
+      <GlobeBackdrop />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/5 bg-[#0E1016]/75 p-4 backdrop-blur-md lg:flex" data-testid="desktop-sidebar">
         <Link to="/" className="mb-6 px-2 pt-2" data-testid="sidebar-logo-link"><Logo /></Link>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto no-scrollbar">{NAV.map((n) => <NavItem key={n.to} item={n} />)}</nav>
         <p className="mt-4 px-2 text-[11px] leading-relaxed text-slate-500">Every song deserves a chance to become a hit.<br />Built by team NextHit · HACKSTAGE</p>
       </aside>
-      <div className="lg:pl-64">
+      <div className="relative z-10 lg:pl-64">
         <Topbar />
         <main className={cn(immersive ? "" : "px-4 py-6 md:px-8 md:py-10", "pb-40 lg:pb-28")}>
           <AnimatePresence mode="wait">
             <motion.div key={loc.pathname} initial={{ opacity: 0, y: getPrefs().reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-              <Outlet />
+              <Suspense fallback={<div className="py-20 text-center text-slate-400" data-testid="page-loading">Loading…</div>}><Outlet /></Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

@@ -74,9 +74,12 @@ async def deezer_preview(deezer_id: int):
 
 
 @router.get("/yt-picks", response_model=list[YtPick])
-async def yt_picks(genre: str = ""):
-    """Lesser-known real songs: official YouTube embed + official iTunes 30s preview (no audio is downloaded from YouTube)."""
-    return [YtPick(**d) for d in await db.yt_picks.find({"genre": genre} if genre else {}, {"_id": 0}).to_list(300)]
+async def yt_picks(genre: str = "", all: bool = False):
+    """Real songs by lesser-known artists (2 featured per genre, least-viewed): official YouTube embed only — no audio is downloaded."""
+    q: dict = {} if all else {"featured": True}
+    if genre:
+        q["genre"] = genre
+    return [YtPick(**d) for d in await db.yt_picks.find(q, {"_id": 0}).sort([("genre", 1), ("views", 1)]).to_list(300)]
 
 
 # ---------------- CREATORS HUB ----------------

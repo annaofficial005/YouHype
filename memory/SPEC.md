@@ -39,3 +39,9 @@ Demo campaigns demo-camp-1..3, 8 demo creator profiles (labelled demo), 6 reward
 - YouTube (official embed only, never downloaded): collection yt_picks (36 lesser-known real songs, 3 per genre) at GET /api/yt-picks?genre=; Discover "YouTube picks" mode; REVIVE has 30 songs (10 bigger hits added) with youtube_id + Watch button. Previews: iTunes or Deezer via GET /api/preview/deezer/{id} (302 to fresh official preview). Scripts: seed_extra.py, backfill_previews.py.
 - Rewards: Selly & NIBIRU are confirmed sponsors (user confirmed in writing) — sponsor field on rewards, banner on /rewards.
 - Home: orbiting planet navigation (PlanetOrbit) with dive-in transition. Waveforms tilted 3D. ON AIR call-in = in-app vote earning HypePoints. Sign-in screens: YouHype logo + "Back to home" links.
+
+## Iteration 4
+- Discover default "For you" = TikTok-style vertical feed of 24 real songs by lesser-known artists (2 per genre, `featured`, least-viewed on YouTube; view counts via yt_views.py), played only via official YouTube embed (active slide only). Tabs: For you / Grid / hypeJACK feed. GET /api/yt-picks?genre=&all=false.
+- Clips from TikTok/YouTube are NOT downloaded or re-assembled (copyright/ToS); UGC renders stay on artist-owned audio.
+- GlobeBackdrop: user-uploaded globe artwork (public asset) rotating + twinkle layers behind Layout and sign-in screens.
+- Perf: lazy-loaded routes with Suspense; extra Mongo indexes; auto_seed on empty DB at startup.

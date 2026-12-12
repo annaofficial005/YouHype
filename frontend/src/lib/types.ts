@@ -98,4 +98,4 @@ export interface DashboardOut {
   radio_entries: RadioEntry[]; festival_entries: Performer[]; notifications: Notification[]; avg_hypescore: number;
 }
 export interface SearchOut { tracks: Track[]; artists: Profile[]; revive: ReviveSong[]; campaigns: Campaign[] }
-export interface YtPick { id: string; artist: string; title: string; genre: string; youtube_id: string; preview_url: string; artwork_url: string; store_url: string }
+export interface YtPick { id: string; artist: string; title: string; genre: string; youtube_id: string; preview_url: string; artwork_url: string; store_url: string; views: number; featured: boolean }

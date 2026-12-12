@@ -447,6 +447,8 @@ class YtPick(BaseModel):
     preview_url: str = ""
     artwork_url: str = ""
     store_url: str = ""
+    views: int = 0
+    featured: bool = False
 
 
 class Ledger(BaseModel):
