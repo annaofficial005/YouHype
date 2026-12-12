@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 const ROLES: { v: Role; l: string; d: string; icon: typeof Mic2; color: string }[] = [
   { v: "listener", l: "Listener", d: "Discover, vote, save and earn HypePoints", icon: Headphones, color: "#EC4899" },
-  { v: "artist", l: "Artist", d: "Upload songs, hypeJACK Studio, campaigns, festivals", icon: Mic2, color: "#22D3EE" },
+  { v: "artist", l: "Artist", d: "Upload songs, HypeJACK Studio, campaigns, festivals", icon: Mic2, color: "#22D3EE" },
   { v: "creator", l: "Creator", d: "Apply to campaigns, download UGC packs", icon: Video, color: "#A3E635" },
   { v: "partner", l: "Industry partner", d: "Labels, radio, festivals, brands — catalog & shortlists", icon: Building2, color: "#FBBF24" },
 ];

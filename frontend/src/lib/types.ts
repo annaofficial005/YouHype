@@ -47,7 +47,10 @@ export interface MediaOut { id: string; url: string }
 export interface FeedItem { kind: "track" | "video"; track: Track; video: Video | null }
 export interface ArtistOut { profile: Profile; tracks: Track[]; videos: Video[]; following: boolean }
 export interface Playlist { id: string; owner_id: string; name: string; track_ids: string[]; created_at: string }
-export interface Library { liked: Track[]; saved: Track[]; following: Profile[]; playlists: Playlist[] }
+export interface Library {
+  liked: Track[]; saved: Track[]; following: Profile[]; playlists: Playlist[];
+  liked_indie: IndieTrack[]; saved_indie: IndieTrack[]; following_indie: IndieArtist[];
+}
 export interface Notification { id: string; title: string; body: string; link: string; read: boolean; created_at: string }
 export interface ReviveSong {
   id: string; artist: string; title: string; year: number; decade: string; country: string; genre: string; album: string;
@@ -99,3 +102,12 @@ export interface DashboardOut {
 }
 export interface SearchOut { tracks: Track[]; artists: Profile[]; revive: ReviveSong[]; campaigns: Campaign[] }
 export interface YtPick { id: string; artist: string; title: string; genre: string; youtube_id: string; preview_url: string; artwork_url: string; store_url: string; views: number; featured: boolean }
+
+export interface IndieTrack {
+  id: string; audius_id: string; title: string; artist: string; artist_handle: string; genre: string;
+  followers: number; favorites: number; plays: number; duration: number; artwork_url: string; permalink: string;
+  stream_url: string; likes: number; votes: number; video_url: string; thumb_url: string; highlight_start: number;
+  footage_credits: { title: string; author: string; license: string; source_url: string }[]; liked: boolean; voted: boolean; saved: boolean; following: boolean;
+}
+export interface IndieArtist { handle: string; name: string; genre: string; artwork_url: string; permalink: string }
+export interface IndieReact { track: IndieTrack; points: number }

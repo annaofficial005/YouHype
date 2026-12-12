@@ -45,3 +45,10 @@ Demo campaigns demo-camp-1..3, 8 demo creator profiles (labelled demo), 6 reward
 - Clips from TikTok/YouTube are NOT downloaded or re-assembled (copyright/ToS); UGC renders stay on artist-owned audio.
 - GlobeBackdrop: user-uploaded globe artwork (public asset) rotating + twinkle layers behind Layout and sign-in screens.
 - Perf: lazy-loaded routes with Suspense; extra Mongo indexes; auto_seed on empty DB at startup.
+
+## Iteration 5
+- Music source for For you + ON AIR: Audius independent artists (<10k followers, artist-tagged genre, no re-uploads/AI). Collection indie_tracks (featured=For you, radio=ON AIR chart). Manele-Pop intentionally empty (no genuine independent manele on Audius) with explanatory empty state. Scripts: audius_seed.py, render_foryou.py.
+- For you slides = rendered UGC MP4: best 10s of the song + 6 beat-synced stock clips (local library stock_clips, Wikimedia Commons CC0/PD/CC BY/BY-SA, build_stock_library.py, picked by mood via lib/stock.py; ClipReel in lib/render.py). Credits shown on slide.
+- Endpoints: GET /api/indie?slot=foryou|radio&genre=; POST /api/indie/{id}/like|save|follow (toggle) and /vote (1 per song per week, 409 repeat) — signed-in only; /api/me/library adds liked_indie, saved_indie, following_indie.
+- Library: pill tabs Liked/Saved/Playlists/Following with counts. Player next/prev: prev restarts if >3s; single-song queue falls back to the underground radio list.
+- Rewards sponsors: Dorna, Coca-Cola, LIDL, URSUS, eMAG, BUMBU (confirmed by user); Selly/NIBIRU rewards retired (active=false). Home planets removed. UI label "HypeJACK Studio".

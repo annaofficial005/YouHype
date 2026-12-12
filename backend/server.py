@@ -13,7 +13,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 from lib.db import client, db, ensure_indexes  # noqa: E402
 from clerk_auth import clerk_router  # noqa: E402
-from routers import tracks, studio, community  # noqa: E402
+from routers import tracks, studio, community, indie  # noqa: E402
 
 
 async def auto_seed():
@@ -29,6 +29,18 @@ async def auto_seed():
             await backfill_previews.main()
             import yt_views
             await yt_views.main()
+        if await db.stock_clips.count_documents({}) == 0:
+            import build_stock_library
+            await build_stock_library.main()
+        if await db.indie_tracks.count_documents({}) == 0:
+            import audius_seed
+            await audius_seed.main()
+        if await db.indie_tracks.count_documents({"featured": True, "video_status": {"$ne": "done"}}):
+            import render_foryou
+            await render_foryou.main()
+        if not await db.rewards.find_one({"id": "rw-emag-voucher"}):
+            import seed_sponsors
+            await seed_sponsors.main()
     except Exception:  # never block the API on seeding
         logging.getLogger("seed").exception("auto seed failed")
 
@@ -58,6 +70,7 @@ async def root():
 api_router.include_router(tracks.router)
 api_router.include_router(studio.router)
 api_router.include_router(community.router)
+api_router.include_router(indie.router)
 
 app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
 

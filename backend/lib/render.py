@@ -70,9 +70,42 @@ def _text_layer(text: str, size: int, color=(255, 255, 255), pill=None, width=22
     return layer
 
 
+class ClipReel:
+    """Sequential frame readers over pre-normalised 540x960/24fps stock clips; each sequence index gets its own clip
+    (cycling), starting at a varied offset and looping if the clip runs out."""
+
+    def __init__(self, clips: list[str]):
+        self.clips, self.cur, self.proc, self.uses = clips, -1, None, 0
+
+    def _open(self, idx: int):
+        self.close()
+        off = (idx * 1.7) % 4
+        self.proc = subprocess.Popen([FFMPEG, "-v", "error", "-ss", f"{off:.2f}", "-i", self.clips[idx % len(self.clips)],
+                                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.cur = idx
+
+    def frame(self, idx: int) -> Image.Image:
+        if idx != self.cur or self.proc is None:
+            self._open(idx)
+        buf = self.proc.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3:  # clip ended: loop it
+            self._open(idx)
+            buf = self.proc.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3:
+            return Image.new("RGB", (W, H), (12, 12, 18))
+        return Image.frombytes("RGB", (W, H), buf)
+
+    def close(self):
+        if self.proc:
+            self.proc.kill()
+            self.proc.wait()
+            self.proc = None
+
+
 def render_video(*, audio_path: str, start: float, duration: int, beats: list, images: list[str],
                  hook: str, captions: list[str], cta: str, artist: str, title: str, style: str,
-                 platform: str, out_path: str, thumb_path: str, progress=None) -> None:
+                 platform: str, out_path: str, thumb_path: str, progress=None, clips: list[str] | None = None) -> None:
     st = STYLES.get(style, STYLES["trending"])
     accent = st["accent"]
     # audio segment for equalizer + bounds
@@ -101,7 +134,7 @@ def render_video(*, audio_path: str, start: float, duration: int, beats: list, i
     rel_beats = [b - start for b in beats if start <= b < start + dur]
     if len(rel_beats) < 4:
         rel_beats = list(np.arange(0, dur, 0.5))
-    bpc = st["beats_per_cut"] if len(images or []) > 2 else max(8, st["beats_per_cut"] * 2)  # few scenes -> longer sequences
+    bpc = max(4, st["beats_per_cut"]) if clips else (st["beats_per_cut"] if len(images or []) > 2 else max(8, st["beats_per_cut"] * 2))  # few scenes -> longer sequences
     cuts = [0.0] + rel_beats[bpc::bpc]
     cuts = [c for c in cuts if c < dur - 0.4]
 
@@ -118,7 +151,8 @@ def render_video(*, audio_path: str, start: float, duration: int, beats: list, i
             bgs.append(img)
         except Exception:
             continue
-    if not bgs:
+    readers = ClipReel(clips) if clips else None
+    if not bgs and not readers:
         bgs = [_cover(_gradient_card(accent, i), int(W * 1.18), int(H * 1.18)) for i in range(3)]
 
     # static overlays
@@ -152,13 +186,21 @@ def render_video(*, audio_path: str, start: float, duration: int, beats: list, i
             c0 = cuts[ci]
             c1 = cuts[ci + 1] if ci + 1 < len(cuts) else dur
             p = (t - c0) / max(0.1, c1 - c0)
-            bg = bgs[ci % len(bgs)]
-            bw, bh = bg.size
-            z = 1.0 + 0.12 * (p if ci % 2 == 0 else 1 - p)
-            cw, ch = int(bw / z), int(bh / z)
-            ox = int((bw - cw) * (0.5 + 0.35 * (p - 0.5) * (1 if ci % 3 else -1)))
-            oy = int((bh - ch) * 0.5)
-            frame = bg.crop((ox, oy, ox + cw, oy + ch)).resize((W, H), Image.BILINEAR)
+            if readers:  # real footage: one stock clip per beat-synced sequence, slow push-in
+                frame = readers.frame(ci)
+                z = 1.0 + 0.06 * p
+                cw, ch = int(W / z), int(H / z)
+                frame = frame.crop(((W - cw) // 2, (H - ch) // 2, (W + cw) // 2, (H + ch) // 2)).resize((W, H), Image.BILINEAR)
+                if st["tint"]:
+                    frame = Image.blend(frame, Image.new("RGB", frame.size, st["tint"]), 0.22)
+            else:
+                bg = bgs[ci % len(bgs)]
+                bw, bh = bg.size
+                z = 1.0 + 0.12 * (p if ci % 2 == 0 else 1 - p)
+                cw, ch = int(bw / z), int(bh / z)
+                ox = int((bw - cw) * (0.5 + 0.35 * (p - 0.5) * (1 if ci % 3 else -1)))
+                oy = int((bh - ch) * 0.5)
+                frame = bg.crop((ox, oy, ox + cw, oy + ch)).resize((W, H), Image.BILINEAR)
             if st["flash"] and any(0 <= t - b < 0.07 for b in rel_beats):
                 frame.paste(flash, (0, 0), flash_mask)
             if t - c0 < 0.12 and ci > 0:  # quick cut punch-in
@@ -205,6 +247,9 @@ def render_video(*, audio_path: str, start: float, duration: int, beats: list, i
     except Exception:
         proc.kill()
         raise
+    finally:
+        if readers:
+            readers.close()
     if not thumb_saved:
         frame.save(thumb_path, "JPEG", quality=82)
 

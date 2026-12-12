@@ -5,8 +5,8 @@ import { motion } from "motion/react";
 import { Pause, Play, UserPlus, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, errMsg } from "@/lib/api";
-import type { FeedItem, MyState, YtPick } from "@/lib/types";
-import { PickCard , YtFeedSlide } from "@/components/Immersive";
+import type { FeedItem, MyState, IndieTrack } from "@/lib/types";
+import { IndieSlide } from "@/components/IndieFeed";
 import { usePlayer } from "@/lib/player";
 import { toPlay, useMe } from "@/lib/hooks";
 import { Cover, Empty, TrackActions } from "@/components/common";
@@ -88,8 +88,9 @@ function Slide({ item, active, muted, setMuted }: { item: FeedItem; active: bool
 
 export default function Discover() {
   const [genre, setGenre] = useState("");
-  const [mode, setMode] = useState<"foryou" | "feed" | "youtube">("foryou");
-  const picks = useQuery({ queryKey: ["yt-picks", genre], queryFn: () => apiGet<YtPick[]>(`/yt-picks?genre=${encodeURIComponent(genre)}`), enabled: mode !== "feed" });
+  const [mode, setMode] = useState<"foryou" | "feed">("foryou");
+  const picks = useQuery({ queryKey: ["indie", "foryou", genre], queryFn: () => apiGet<IndieTrack[]>(`/indie?slot=foryou&genre=${encodeURIComponent(genre)}`), enabled: mode === "foryou" });
+  const [ytMuted, setYtMuted] = useState(() => !getPrefs().feedSound);
   const [ytActive, setYtActive] = useState(0);
   const ytBox = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -127,10 +128,10 @@ export default function Discover() {
   return (
     <div className="relative">
     <div className="no-scrollbar absolute inset-x-0 top-0 z-20 flex gap-2 overflow-x-auto bg-gradient-to-b from-black/70 to-transparent px-4 py-3" data-testid="discover-genre-bar">
-      {(["foryou", "youtube", "feed"] as const).map((m) => (
-        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => { if (m !== "feed") box.current?.querySelectorAll("video").forEach((v) => v.pause()); setMode(m); }} data-testid={`discover-mode-${m}`}
+      {(["foryou", "feed"] as const).map((m) => (
+        <motion.button key={m} whileTap={{ scale: 0.9 }} onClick={() => { (m !== "feed" ? box : ytBox).current?.querySelectorAll("video").forEach((v) => v.pause()); setMode(m); }} data-testid={`discover-mode-${m}`}
           className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors", mode === m ? (m === "feed" ? "bg-cyan-400 text-black" : "bg-red-600 text-white") : "bg-white/10 text-slate-300")}>
-          {m === "feed" ? "hypeJACK feed" : m === "foryou" ? "For you" : "Grid"}
+          {m === "feed" ? "hypeJACK feed" : "For you"}
         </motion.button>
       ))}
       <span className="w-px shrink-0 bg-white/20" />
@@ -141,17 +142,12 @@ export default function Discover() {
         </motion.button>
       ))}
     </div>
-    {mode === "youtube" && (
-      <div className="px-4 pb-10 pt-20 md:px-8" data-testid="discover-youtube-picks">
-        <p className="mb-4 text-sm text-slate-400">Lesser-known real songs: official YouTube video + official 30s preview. Tap Watch to open the YouTube player.</p>
-        {picks.data?.length === 0 && <Empty title="No picks for this genre" body="Try another genre." />}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">{(picks.data ?? []).map((p) => <PickCard key={p.id} p={p} queue={picks.data ?? []} />)}</div>
-      </div>
-    )}
     <div ref={ytBox} data-testid="discover-foryou-feed" hidden={mode !== "foryou"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">
       {picks.isLoading && <div className="grid h-full place-items-center text-slate-400">Loading…</div>}
+      {mode === "foryou" && picks.data?.length === 0 && <div className="p-6 pt-20"><Empty title={genre === "Manele-Pop" ? "No independent manele artists on Audius yet" : `No ${genre} songs yet`}
+        body={genre === "Manele-Pop" ? "We only show real songs by independent artists in their own genre. Manele artists can upload their tracks in HypeJACK Studio." : "Try another genre."} /></div>}
       {mode === "foryou" && (picks.data ?? []).map((p, i) => (
-        <div key={p.id} data-yidx={i}><YtFeedSlide p={p} active={i === ytActive} /></div>
+        <div key={p.id} data-yidx={i}><IndieSlide t={p} active={i === ytActive} muted={ytMuted} setMuted={setYtMuted} queue={picks.data ?? []} /></div>
       ))}
     </div>
     <div ref={box} data-testid="discover-feed" hidden={mode !== "feed"} className="no-scrollbar h-[calc(100dvh-4rem-4.25rem)] snap-y snap-mandatory overflow-y-scroll overscroll-contain lg:h-[calc(100dvh-4rem)]">

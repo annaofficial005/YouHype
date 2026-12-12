@@ -23,7 +23,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 export const NAV = [
   { to: "/", label: "Home", icon: Home, color: "#EC4899" },
   { to: "/discover", label: "Discover", icon: Flame, color: "#FB7185" },
-  { to: "/studio", label: "hypeJACK Studio", short: "Studio", icon: Sparkles, color: "#22D3EE" },
+  { to: "/studio", label: "HypeJACK Studio", short: "Studio", icon: Sparkles, color: "#22D3EE" },
   { to: "/revive", label: "REVIVE", icon: Disc3, color: "#FB923C" },
   { to: "/creators", label: "Creators Hub", icon: Users, color: "#A3E635" },
   { to: "/on-air", label: "ON AIR", icon: Radio, color: "#38BDF8" },
@@ -139,7 +139,7 @@ function PlayerBar() {
             {c.cover ? <img src={c.cover} alt="" className="size-11 rounded-lg object-cover" /> : <div className="size-11 rounded-lg bg-gradient-to-br from-pink-500 to-cyan-400" />}
             <div className="min-w-0">
               <p className="flex items-center gap-2 truncate text-sm font-semibold" data-testid="player-title"><MiniEq active={p.playing} /> {c.title}</p>
-              <p className="truncate text-xs text-slate-400">{c.artist}{c.kind === "revive" ? " · official 30s preview" : ""}{p.segmentEnd ? " · highlight" : ""}</p>
+              <p className="truncate text-xs text-slate-400">{c.artist}{c.kind === "revive" ? " · official 30s preview" : c.kind === "indie" ? " · full song via Audius" : ""}{p.segmentEnd ? " · highlight" : ""}</p>
             </div>
           </Link>
         ) : <p className="flex-1 truncate text-sm text-slate-400" data-testid="player-empty">Pick any track to start listening</p>}

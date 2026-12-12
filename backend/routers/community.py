@@ -377,7 +377,7 @@ EARN_RULES = [
 @router.get("/rewards", response_model=RewardsOut)
 async def rewards(request: Request):
     me = await optional_member(request)
-    items = [Reward(**r) for r in await db.rewards.find({}, {"_id": 0}).sort("cost", 1).to_list(100)]
+    items = [Reward(**r) for r in await db.rewards.find({"active": {"$ne": False}}, {"_id": 0}).sort("cost", 1).to_list(100)]
     if not me:
         return RewardsOut(rewards=items, points=0, ledger=[], redemptions=[], earn_rules=EARN_RULES)
     led = await db.points_ledger.find({"user_id": me["user_id"]}, {"_id": 0}).sort("created_at", -1).limit(50).to_list(50)
@@ -388,7 +388,7 @@ async def rewards(request: Request):
 
 @router.post("/rewards/{rid}/redeem", response_model=Redemption)
 async def redeem(rid: str, m: dict = Depends(current_member)):
-    r = await db.rewards.find_one({"id": rid}, {"_id": 0})
+    r = await db.rewards.find_one({"id": rid, "active": {"$ne": False}}, {"_id": 0})
     if not r:
         raise HTTPException(404, "Reward not found")
     if r["stock"] <= 0:

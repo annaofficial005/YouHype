@@ -227,6 +227,9 @@ class Library(BaseModel):
     saved: list[Track]
     following: list[Profile]
     playlists: list[Playlist]
+    liked_indie: list["IndieTrack"] = []
+    saved_indie: list["IndieTrack"] = []
+    following_indie: list["IndieArtist"] = []
 
 
 class Notification(BaseModel):
@@ -509,3 +512,46 @@ class SearchOut(BaseModel):
     artists: list[Profile]
     revive: list[ReviveSong]
     campaigns: list[Campaign]
+
+
+class IndieTrack(BaseModel):
+    """Real song by an independent artist (Audius, < 10k followers)."""
+    id: str
+    audius_id: str
+    title: str
+    artist: str
+    artist_handle: str = ""
+    genre: str
+    followers: int = 0
+    favorites: int = 0
+    plays: int = 0
+    duration: int = 0
+    artwork_url: str = ""
+    permalink: str = ""
+    stream_url: str = ""
+    likes: int = 0
+    votes: int = 0
+    video_url: str = ""
+    thumb_url: str = ""
+    highlight_start: float = 0
+    footage_credits: list[dict] = []
+    liked: bool = False
+    voted: bool = False
+    saved: bool = False
+    following: bool = False
+
+
+class IndieArtist(BaseModel):
+    handle: str
+    name: str
+    genre: str = ""
+    artwork_url: str = ""
+    permalink: str = ""
+
+
+class IndieReact(BaseModel):
+    track: IndieTrack
+    points: int = 0
+
+
+Library.model_rebuild()

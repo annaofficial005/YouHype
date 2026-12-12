@@ -81,14 +81,14 @@ function Inner() {
         <img src={STUDIO_IMG} alt="" className="absolute inset-0 size-full object-cover opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C10]/40 to-[#0B0C10]" />
         <div className="relative">
-          <PageHeader over="JACKPOT · hypeJACK Studio" color="text-cyan-300" title={<>Turn your song into <span className="text-gradient">ready-to-post UGC</span></>}
+          <PageHeader over="JACKPOT · HypeJACK Studio" color="text-cyan-300" title={<>Turn your song into <span className="text-gradient">ready-to-post UGC</span></>}
             sub="Real tempo, energy and structure analysis. Three ranked highlights. Three playable, downloadable 9:16 MP4s with beat-synced cuts, hooks, captions and CTAs." />
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
             {STEPS.map((s, i) => <span key={s} className="shrink-0 rounded-full border border-cyan-400/20 bg-black/40 px-3 py-1.5 font-mono text-xs text-cyan-100">{i + 1}. {s}</span>)}
           </div>
         </div>
       </div>
-      <RoleGate roles={["artist", "partner"]} what="hypeJACK Studio uploads">
+      <RoleGate roles={["artist", "partner"]} what="HypeJACK Studio uploads">
         <div className="grid gap-8 xl:grid-cols-5">
           <div className="xl:col-span-3"><UploadForm /></div>
           <div className="xl:col-span-2">

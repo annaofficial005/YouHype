@@ -18,7 +18,7 @@ function Inner() {
     <div>
       <PageHeader over="Artist dashboard" color="text-purple-300" title={<>Hi {me?.display_name}, here's your <span className="text-purple-300">real</span> activity</>}
         sub="Every number comes from actual YouHype plays, reactions and votes on your tracks — nothing is simulated." />
-      {d && d.tracks.length === 0 && <Empty testid="dashboard-empty" title="No tracks yet" body="Upload a song in hypeJACK Studio to start collecting analytics." action={<Link to="/studio" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black" data-testid="dashboard-go-studio">Open Studio</Link>} />}
+      {d && d.tracks.length === 0 && <Empty testid="dashboard-empty" title="No tracks yet" body="Upload a song in HypeJACK Studio to start collecting analytics." action={<Link to="/studio" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black" data-testid="dashboard-go-studio">Open Studio</Link>} />}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6" data-testid="dashboard-kpis">
         {kpis.map((k) => (
           <div key={k.l} className="rounded-2xl border border-white/5 bg-[#12141D] p-4" data-testid={`kpi-${k.l.toLowerCase().replace(" ", "-")}`}>

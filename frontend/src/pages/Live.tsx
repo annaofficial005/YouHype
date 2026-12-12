@@ -120,7 +120,7 @@ export default function Live() {
           <div key={t} className="rounded-3xl border border-orange-500/15 bg-[#140E0A] p-6"><Icon className="size-6 text-orange-300" /><p className="mt-3 font-heading font-semibold">{t}</p><p className="text-sm text-slate-400">{d}</p></div>
         ))}
       </section>
-      <p className="mt-8 text-xs text-slate-500">NIBIRU is an official YouHype rewards sponsor (festival passes, VIP and backstage rewards). The live-stage contest format is proposed and dates are not final. Images are AI-generated concept visuals inspired by NIBIRU, not official photographs.</p>
+      <p className="mt-8 text-xs text-slate-500">The NIBIRU live-stage contest format is proposed and dates are not final. Images are AI-generated concept visuals inspired by NIBIRU, not official photographs.</p>
     </div>
   );
 }

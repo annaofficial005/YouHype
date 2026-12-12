@@ -7,6 +7,7 @@ import type { RadioOut, Track } from "@/lib/types";
 import { useMe } from "@/lib/hooks";
 import { Cover, Empty, Overline, PageHeader, PlayButton } from "@/components/common";
 import { RADIO_IMG } from "@/lib/assets";
+import UndergroundChart from "@/components/UndergroundChart";
 
 const CHALLENGES = [
   { t: "Head-to-head Friday", d: "Two emerging tracks, one hour, listeners vote on YouHype. Winner gets a second spin." },
@@ -33,6 +34,7 @@ export default function OnAir() {
         <div className="relative"><PageHeader over={`ON AIR · week ${d?.week ?? ""}`} color="text-sky-300" title={<>The weekly <span className="text-sky-300">radio chart</span> you control</>}
           sub="Artists enter one track a week. Listeners get 3 votes per week. Radio partners can shortlist tracks for potential airplay." /></div>
       </div>
+      <UndergroundChart />
       <div className="grid gap-8 lg:grid-cols-3">
         <section className="lg:col-span-2" data-testid="radio-chart">
           <div className="mb-3 flex items-center justify-between"><h2 className="font-heading text-xl font-semibold">This week's competition</h2>

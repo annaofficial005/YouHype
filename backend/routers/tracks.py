@@ -243,8 +243,9 @@ async def library(m: dict = Depends(current_member)):
     fol_ids = [f["artist_id"] async for f in db.follows.find({"user_id": uid})]
     fol = await db.users.find({"user_id": {"$in": fol_ids}}, {"_id": 0}).to_list(200)
     pls = await db.playlists.find({"owner_id": uid}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    from routers.indie import library_extras  # local import: indie imports community which imports tracks
     return Library(liked=await by_kind("like"), saved=await by_kind("save"), following=[Profile(**p) for p in fol],
-                   playlists=[Playlist(**p) for p in pls])
+                   playlists=[Playlist(**p) for p in pls], **await library_extras(uid))
 
 
 @router.post("/playlists", response_model=Playlist)

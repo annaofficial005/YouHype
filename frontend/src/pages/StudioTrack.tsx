@@ -231,7 +231,7 @@ function Inner() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><Overline color="text-cyan-300">hypeJACK Studio</Overline><h1 className="mt-1 font-heading text-3xl font-bold md:text-4xl" data-testid="studio-track-title">{t.title}</h1>
+        <div><Overline color="text-cyan-300">HypeJACK Studio</Overline><h1 className="mt-1 font-heading text-3xl font-bold md:text-4xl" data-testid="studio-track-title">{t.title}</h1>
           <p className="text-slate-400">{t.artist_name} · {t.genre}{t.is_catalog ? ` · REVIVE catalog (${t.release_year})` : ""}</p></div>
         <Link to={`/creators?new=${t.id}`} data-testid="studio-launch-campaign" className="inline-flex items-center gap-2 rounded-full bg-lime-300 px-5 py-2.5 text-sm font-semibold text-black"><Megaphone className="size-4" /> Launch creator campaign</Link>
       </div>

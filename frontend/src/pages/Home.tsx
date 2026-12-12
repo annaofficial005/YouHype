@@ -8,12 +8,11 @@ import type { ReviveSong, Track } from "@/lib/types";
 import { NIBIRU, STUDIO_IMG, COVERS } from "@/lib/assets";
 import { Cover, NibiruBadge, Overline, TrackCard } from "@/components/common";
 import { useMe } from "@/lib/hooks";
-import { PlanetOrbit } from "@/components/Immersive";
 import { usePlayer } from "@/lib/player";
 
 const SLIDES = [
   { img: NIBIRU.hero, over: "Live & Festivals", title: "Your stage at NIBIRU.", sub: "A proposed emerging-artist stage where the crowd votes live by QR.", to: "/live", cta: "Explore the live concept", color: "text-orange-300", icon: Ticket, nibiru: true },
-  { img: STUDIO_IMG, over: "hypeJACK Studio", title: "Find your hook. Render the video.", sub: "Real audio analysis, three ranked highlights and downloadable 9:16 UGC videos.", to: "/studio", cta: "Analyze your track", color: "text-cyan-300", icon: Sparkles },
+  { img: STUDIO_IMG, over: "HypeJACK Studio", title: "Find your hook. Render the video.", sub: "Real audio analysis, three ranked highlights and downloadable 9:16 UGC videos.", to: "/studio", cta: "Analyze your track", color: "text-cyan-300", icon: Sparkles },
   { img: NIBIRU.crowd, over: "REVIVE", title: "Bring back the hits we forgot.", sub: "Vote for the 2000s anthems that deserve a second life.", to: "/revive", cta: "Open REVIVE", color: "text-amber-300", icon: Disc3, nibiru: true },
   { img: COVERS.rnb, over: "ON AIR", title: "This week's radio chart is yours.", sub: "Vote three times a week. Partners shortlist tracks for potential airplay.", to: "/on-air", cta: "Vote now", color: "text-sky-300", icon: Radio },
 ];
@@ -102,7 +101,6 @@ export default function Home() {
           <ArrowRight className="absolute bottom-6 right-6 size-6 transition-transform group-hover:translate-x-1" />
         </Link>
       </section>
-      <PlanetOrbit />
       <Row testid="home-trending" over="Trending now" color="text-pink-400" title="Hot on YouHype" tracks={trending.data} link="/search?q=" />
       {me && recommended.length > 0 && <Row testid="home-recommended" over="For you" color="text-cyan-300" title={`Picked for ${me.display_name}`} tracks={recommended} />}
       <section className="mt-12" data-testid="home-emerging-artists">

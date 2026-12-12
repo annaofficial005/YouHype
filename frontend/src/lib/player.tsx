@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { apiPost } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
+import type { IndieTrack } from "@/lib/types";
 import { getPrefs } from "@/lib/prefs";
 
 export interface PlayItem {
   id: string; title: string; artist: string; cover: string; src: string;
-  kind: "track" | "revive"; link?: string;
+  kind: "track" | "revive" | "indie"; link?: string;
 }
 
 interface PlayerCtx {
@@ -60,7 +61,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setCurrent(item);
       setTime(0);
       if (item.kind === "track") apiPost(`/tracks/${item.id}/play`).catch(() => undefined);
-      else apiPost(`/revive/${item.id}/play`).catch(() => undefined);
+      else if (item.kind === "revive") apiPost(`/revive/${item.id}/play`).catch(() => undefined);
     }
     segRef.current = end ?? null;
     setSegmentEnd(end ?? null);
@@ -84,11 +85,21 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const pause = useCallback(() => audio.current?.pause(), []);
   const seek = useCallback((t: number) => { if (audio.current) audio.current.currentTime = t; }, []);
   const setVolume = useCallback((v: number) => { setVol(v); if (audio.current) audio.current.volume = v; localStorage.setItem("yh-prefs", JSON.stringify({ ...getPrefs(), volume: v })); }, []);
-  const step = useCallback((dir: 1 | -1) => {
-    if (!current || queue.length === 0) return;
-    const i = queue.findIndex((x) => x.id === current.id);
-    const n = queue[(i + dir + queue.length) % queue.length];
-    if (n) play(n);
+  const step = useCallback(async (dir: 1 | -1) => {
+    const a = audio.current;
+    if (!current || !a) return;
+    // standard player behaviour: "previous" restarts the song if it is more than 3s in
+    if (dir === -1 && a.currentTime > 3) { a.currentTime = 0; if (a.paused) a.play().catch(() => undefined); return; }
+    let q = queue;
+    if (q.length <= 1) {
+      // single song started on its own: continue through the independent-artists radio so next/prev always move
+      const list = await apiGet<IndieTrack[]>("/indie?slot=radio").catch(() => [] as IndieTrack[]);
+      q = [current, ...list.filter((x) => x.id !== current.id).map((x): PlayItem => ({ id: x.id, title: x.title, artist: x.artist, cover: x.artwork_url, src: x.stream_url, kind: "indie", link: "/on-air" }))];
+      setQueue(q);
+    }
+    if (q.length <= 1) return;
+    const i = Math.max(0, q.findIndex((x) => x.id === current.id));
+    play(q[(i + dir + q.length) % q.length], q);
   }, [current, queue, play]);
 
   useEffect(() => {
@@ -98,7 +109,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, [step]);
 
   return (
-    <Ctx.Provider value={{ current, playing, time, duration, volume, segmentEnd, play, toggle, seek, next: () => step(1), prev: () => step(-1), setVolume, pause }}>
+    <Ctx.Provider value={{ current, playing, time, duration, volume, segmentEnd, play, toggle, seek, next: () => void step(1), prev: () => void step(-1), setVolume, pause }}>
       {children}
     </Ctx.Provider>
   );
